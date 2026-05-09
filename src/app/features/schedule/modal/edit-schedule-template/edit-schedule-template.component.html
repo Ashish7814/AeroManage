@@ -1,0 +1,50 @@
+<!-- ⑧ EDIT TEMPLATE MODAL — ScheduleManagementModule
+     Service: PUT /api/schedule-templates/{id}
+     ================================================================ -->
+<div class="modal-overlay open">
+  <div class="modal modal-md">
+    <div class="modal-header">
+      <div class="modal-title">Edit Schedule Template</div>
+      <app-button
+       [label]="'✕'"
+       variant="modal-close"
+       size="md"
+       (click)="closeModal()">
+      </app-button>
+      <!-- <button class="modal-close" (click)="closeModal()">✕</button> -->
+    </div>
+    <div class="modal-body">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:18px;font-family:'JetBrains Mono',monospace;">PUT /api/schedule-templates/id — FlightScheduleTemplate entity</div>
+      <div class="form-group"><label>Template Name</label><input class="form-control" value="SIN–DXB Morning Express"></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Departure Time</label><input type="time" class="form-control" value="09:45"></div>
+        <div class="form-group"><label>Arrival Time</label><input type="time" class="form-control" value="17:30"></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>Economy Price ($)</label><input class="form-control" type="number" value="480"></div>
+        <div class="form-group"><label>Business Price ($)</label><input class="form-control" type="number" value="1840"></div>
+        <div class="form-group"><label>First Class Price ($)</label><input class="form-control" type="number" value="4200"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group"><label>End Date</label><input type="date" class="form-control" value="2026-12-31"></div>
+        <div class="form-group"><label>Aircraft</label><select class="form-control"><option selected>9V-SKB — B777-300ER</option><option>A6-EVE — A380-800</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+       <app-button
+        [label]="'Cancel'"
+        variant="secondary"
+        size="lg"
+        (click)="closeModal()">
+      </app-button>
+      <app-button
+        [label]="'Save Changes'"
+        variant="warning"
+        size="lg"
+        (click)="closeModal()">
+      </app-button>
+      <!-- <button class="btn btn-secondary" (click)="closeModal()">Cancel</button> -->
+      <!-- <button class="btn btn-primary" onclick="closeModal('editTemplateModal')">Save Changes</button> -->
+    </div>
+  </div>
+</div>

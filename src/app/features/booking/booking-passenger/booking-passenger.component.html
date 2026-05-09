@@ -1,0 +1,174 @@
+ <!-- ══════════════════════════════════ STEP 2: PASSENGERS ══════════════════════════════════ -->
+<div class="main">
+  <div class="container">
+
+    <div class="top-bar">
+        <h2 id="page-title">Passenger Details</h2>
+        <!-- <button class="btn btn-secondary" onclick="showMyBookings()">📋 My Bookings</button>
+        <button class="btn btn-secondary" onclick="showManage()">✏️ Manage Booking</button> -->
+    </div>
+    <div id="step-2" class="fade-in">
+      <div class="grid-2" [class.with-summary]="showSummary">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-header-icon">👤</div>
+              <div>
+                <h2>Passenger Details</h2>
+                <p>API: POST /api/bookings/create + POST /api/bookings/id/passengers</p>
+              </div>
+            </div>
+            <div class="card-body" [formGroup]="passengerForm">
+              <div class="alert alert-info">ℹ️ All passengers must provide valid government-issued ID or passport details.</div>
+
+              <div formArrayName="passengers">
+                <div *ngFor="let p of passengerList; let i = index" [formGroupName]="i" class="passenger-block">
+                  <div class="passenger-header">
+                    <div class="pax-icon">{{i + 1}}</div>
+                    Passenger {{ i + 1 }} — {{ p.type }}
+                  </div>
+                  <div class="passenger-fields">
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" class="form-control" formControlName="firstname" placeholder="First name">
+                        <div class="error" *ngIf="passengers.controls[i].get('firstname')?.touched && passengers.controls[i].get('firstname')?.invalid">
+                          FirstName is required
+                        </div>
+                        <!-- <input type="text" class="form-control" value="${n[0]}" placeholder="First name"> -->
+                      </div>
+                      <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" class="form-control" formControlName="lastname" placeholder="Last name">
+                        <div class="error" *ngIf="passengers.controls[i].get('lastname')?.touched && passengers.controls[i].get('lastname')?.invalid">
+                        LastName is required
+                        </div>
+                        <!-- <input type="text" class="form-control" value="${n[1]}" placeholder="Last name"> -->
+                      </div>
+                      <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" class="form-control" formControlName="dateofbirth" placeholder="mm/dd/yyyy">
+                        <div class="error" *ngIf="passengers.controls[i].get('dateofbirth')?.touched && passengers.controls[i].get('dateofbirth')?.invalid">
+                          Date Of Birth is required
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label>Gender</label>
+                        <select class="form-control" formControlName="gender" placeholder="Select Gender">
+                          <option value="">Select Gender</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Other">Other</option>
+                          <!-- <option [selected]="n[2] === 'Male'">Male</option>
+          <option [selected]="n[2] === 'Female'">Female</option>
+                          <!-- <option ${n[2]==='Male'?'selected':''}>Male</option>
+                          <option ${n[2]==='Female'?'selected':''}>Female</option> --
+                          <option>Other</option> -->
+                        </select>
+                        <div class="error" *ngIf="passengers.controls[i].get('gender')?.touched && passengers.controls[i].get('gender')?.invalid">
+                          Gender is required
+                        </div>
+                      </div>
+                      <div class="form-group">
+                        <label>Nationality</label>
+                        <input type="text" class="form-control" placeholder="Nationality" formControlName="nationality">
+                        <div class="error" *ngIf="passengers.controls[i].get('nationality')?.touched && passengers.controls[i].get('nationality')?.invalid">
+                          Nationality is required
+                        </div>
+                        <!-- <input type="text" class="form-control" value="${n[3]}" placeholder="Nationality"> -->
+                      </div>
+                      <div class="form-group">
+                        <label>Passenger Type</label>
+                        <select class="form-control" formControlName="passengerType">
+                          <option [selected]="p.type === 'Adult'">Adult</option>
+                              <option [selected]="p.type === 'Child'">Child</option>
+                              <option [selected]="p.type === 'Infant'">Infant</option>
+                          <!-- <option>Adult</option><option>Child</option><option>Infant</option> -->
+                        </select>
+                        <div class="error" *ngIf="passengers.controls[i].get('passengerType')?.touched && passengers.controls[i].get('passengerType')?.invalid">
+                          Passenger Type is required
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label>Passport Number</label>
+                        <input type="text" class="form-control" placeholder="Passport no." formControlName="passportNumber">
+                        <div class="error" *ngIf="passengers.controls[i].get('passportNumber')?.touched && passengers.controls[i].get('passportNumber')?.invalid">
+                          Passport Number is required
+                        </div>
+                        <!-- <input type="text" class="form-control" value="${n[4]}" placeholder="Passport no."> -->
+                      </div>
+                      <div class="form-group">
+                        <label>Passport Expiry</label>
+                        <input type="date" class="form-control" formControlName="passportExpiry" placeholder="mm/dd/yyyy">
+                        <div class="error" *ngIf="passengers.controls[i].get('passportExpiry')?.touched && passengers.controls[i].get('passportExpiry')?.invalid">
+                          Passport Expiry is required
+                        </div>
+                      </div>
+                      <div class="form-group">
+                        <label>Frequent Flyer No.</label>
+                        <input type="text" class="form-control" placeholder="Optional">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+
+              <!-- <div *ngFor="let p of passengerList; let i = index" class="passenger-forms"></div> -->
+
+              <div class="section-divider"><span>Contact Information</span></div>
+              <div class="form-row cols-2">
+                <div class="form-group">
+                  <label>Contact Email</label>
+                  <input type="email" class="form-control" placeholder="email@example.com" formControlName="contactEmail">
+                  <div class="error" *ngIf="passengerForm.get('contactEmail')?.touched && passengerForm.get('contactEmail')?.invalid">
+                    Email is required
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Contact Phone</label>
+                  <input type="tel" class="form-control" placeholder="+91 XXXXX XXXXX" formControlName="phoneNumber">
+                  <div class="error" *ngIf="passengerForm.get('phoneNumber')?.touched && passengerForm.get('phoneNumber')?.invalid">
+                    Phone Number is required
+                  </div>
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:14px">
+                <label>Special Requests (Optional)</label>
+                <input type="text" class="form-control" placeholder="e.g. Wheelchair assistance, vegetarian meal...">
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-secondary" (click)="goToStep(1)">← Back</button>
+                <button class="btn btn-primary btn-lg" (click)="goToStep(3)">Continue to Seats →</button>
+              </div>
+
+
+            </div>
+          </div>
+        </div>
+        
+        <div class="summary-card"  *ngIf="showSummary">
+          <app-booking-summary></app-booking-summary>
+        </div>
+        <!-- <div>
+          <div class="card summary-card">
+            <div class="card-header">
+              <div class="card-header-icon">📋</div>
+              <div><h2>Your Selection</h2></div>
+            </div>
+            <div class="card-body" id="step2-summary"></div>
+          </div>
+        </div> -->
+      </div>
+    </div>
+
+
+
+  </div>
+</div>
+ 

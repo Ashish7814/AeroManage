@@ -1,0 +1,92 @@
+<div>
+
+  <div class="api-ref"><span class="api-method api-get">GET</span> <span>/api/public/flights/search?origin=&destination=&date=&passengers=&class=</span></div>
+
+  <!-- SearchFormComponent: app-form-card wrapper -->
+  <div class="search-hero">
+    <div class="search-headline">Find Your Flight</div>
+    <div class="search-sub">Search across 47 daily flights connecting 42 global destinations</div>
+    <div class="trip-toggle">
+      <div class="trip-opt active" onclick="toggleTrip(this)">One Way</div>
+      <div class="trip-opt" onclick="toggleTrip(this)">Return</div>
+      <div class="trip-opt" onclick="toggleTrip(this)">Multi-City</div>
+    </div>
+    <div class="search-form">
+      <div>
+        <label class="sf-label">From</label>
+        <input class="sf-input" type="text" placeholder="SIN — Singapore" value="SIN — Singapore">
+      </div>
+      <div>
+        <label class="sf-label">To</label>
+        <input class="sf-input" type="text" placeholder="DXB — Dubai" value="">
+      </div>
+      <div>
+        <label class="sf-label">Departure Date</label>
+        <input class="sf-input" type="date" value="2026-03-05">
+      </div>
+      <div>
+        <label class="sf-label">Passengers</label>
+        <select class="sf-input">
+          <option>1 Adult</option><option>2 Adults</option><option>3 Adults</option><option>4+ Adults</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="align-self:flex-end;justify-content:center;padding:10px 20px;" onclick="showSearchResults()">🔍 Search</button>
+    </div>
+  </div>
+
+  <!-- FlightResultsComponent: bound to GET /api/public/flights/search -->
+  <div id="searchResults" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div style="font-size:14px;color:var(--text-secondary)">
+        <span style="font-weight:700;color:var(--text-primary)">3 flights</span> found · SIN → DXB · March 5, 2026
+      </div>
+      <div class="inline-gap">
+        <select class="filter-select"><option>Sort: Price ↑</option><option>Sort: Duration</option><option>Sort: Departure</option></select>
+        <select class="filter-select"><option>All Classes</option><option>Economy</option><option>Business</option><option>First</option></select>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div><div class="rc-time">09:45</div><div class="rc-code">SIN</div><div class="rc-city">Singapore Changi</div></div>
+      <div class="path-vis">
+        <div class="path-line"><div class="path-dot"></div><div class="path-dash"></div><div class="path-plane">✈</div><div class="path-dash"></div><div class="path-dot"></div></div>
+        <div class="path-dur">7h 45m</div><div class="path-stops" style="color:var(--emerald)">Direct</div>
+      </div>
+      <div><div class="rc-time">17:30</div><div class="rc-code">DXB</div><div class="rc-city">Dubai International</div></div>
+      <div class="fare-options">
+        <div class="fare-opt"><div class="fare-cls">Economy</div><div class="fare-price">$480</div><div class="fare-seats">42 left</div></div>
+        <div class="fare-opt"><div class="fare-cls">Business</div><div class="fare-price">$1,840</div><div class="fare-seats">12 left</div></div>
+        <div class="fare-opt"><div class="fare-cls">First</div><div class="fare-price">$4,200</div><div class="fare-seats">3 left</div></div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div><div class="rc-time">14:20</div><div class="rc-code">SIN</div><div class="rc-city">Singapore Changi</div></div>
+      <div class="path-vis">
+        <div class="path-line"><div class="path-dot"></div><div class="path-dash"></div><div class="path-plane">✈</div><div class="path-dash"></div><div class="path-dot"></div></div>
+        <div class="path-dur">7h 55m</div><div class="path-stops" style="color:var(--emerald)">Direct</div>
+      </div>
+      <div><div class="rc-time">22:15</div><div class="rc-code">DXB</div><div class="rc-city">Dubai International</div></div>
+      <div class="fare-options">
+        <div class="fare-opt"><div class="fare-cls">Economy</div><div class="fare-price">$520</div><div class="fare-seats">78 left</div></div>
+        <div class="fare-opt"><div class="fare-cls">Business</div><div class="fare-price">$1,960</div><div class="fare-seats">24 left</div></div>
+        <div class="fare-opt"><div class="fare-cls">First</div><div class="fare-price">$4,600</div><div class="fare-seats">6 left</div></div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div><div class="rc-time">23:50</div><div class="rc-code">SIN</div><div class="rc-city">Singapore Changi</div></div>
+      <div class="path-vis">
+        <div class="path-line"><div class="path-dot"></div><div class="path-dash"></div><div class="path-plane">✈</div><div class="path-dash"></div><div class="path-dot"></div></div>
+        <div class="path-dur">8h 10m</div><div class="path-stops" style="color:var(--amber)">1 Stop · KUL</div>
+      </div>
+      <div><div class="rc-time">08:00+1</div><div class="rc-code">DXB</div><div class="rc-city">Dubai International</div></div>
+      <div class="fare-options">
+        <div class="fare-opt"><div class="fare-cls">Economy</div><div class="fare-price">$390</div><div class="fare-seats">95 left</div></div>
+        <div class="fare-opt"><div class="fare-cls">Business</div><div class="fare-price">$1,480</div><div class="fare-seats">18 left</div></div>
+        <div class="fare-opt" style="opacity:0.35;cursor:not-allowed"><div class="fare-cls">First</div><div class="fare-price">N/A</div><div class="fare-seats">—</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>

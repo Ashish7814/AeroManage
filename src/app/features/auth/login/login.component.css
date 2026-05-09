@@ -1,0 +1,16 @@
+/* Import shared auth styles */
+@import '../shared/auth-shared.css';
+
+.forgot-link {
+  text-align: right;
+  margin-top: -12px;
+  margin-bottom: 20px;
+}
+
+.forgot-link a {
+  font-size: 13px;
+  color: #3b82f6;
+  text-decoration: none;
+}
+
+.forgot-link a:hover { text-decoration: underline; }

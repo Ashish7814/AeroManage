@@ -1,0 +1,25 @@
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="flightDrawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-flight-num" id="drawerFlightNum">AM 204</div>
+      <div id="drawerStatusBadge" style="margin-top:6px"><span class="status status-inflight">In Flight</span></div>
+    </div>
+    <app-button
+      [label]="'✕'"
+      variant="modal-close"
+      size="md"
+      (click)="closeDrawer()">
+    </app-button>
+    <!-- <button class="drawer-close" onclick="closeDrawer()">✕</button> -->
+  </div>
+  <div class="drawer-tabs">
+    <div class="drawer-tab active" onclick="switchDrawerTab('overview', this)">Overview</div>
+    <div class="drawer-tab" onclick="switchDrawerTab('crew', this)">Crew</div>
+    <div class="drawer-tab" onclick="switchDrawerTab('history', this)">History</div>
+    <div class="drawer-tab" onclick="switchDrawerTab('notifications', this)">Alerts</div>
+  </div>
+  <div class="drawer-body" id="drawerBody">
+    <!-- Filled by JS -->
+  </div>
+</div>

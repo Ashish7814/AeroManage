@@ -1,0 +1,204 @@
+ <div>
+
+  <div class="api-ref"><span class="api-method api-get">GET</span> <span>/api/airports</span> · <span class="api-method api-post">POST</span> <span>/api/airports</span> · <span class="api-method api-get">GET</span> <span>/api/weather-alerts?airportId=id</span></div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+    <div class="page-tabs">
+      <div class="ptab active" [class.active]="selectedTab === 'All'" (click)="selectTab('All')">All Airports</div>
+      <div class="ptab" [class.active]="selectedTab === 'Active'" (click)="selectTab('Active')">Active</div>
+      <div class="ptab" [class.active]="selectedTab === 'InActive'" (click)="selectTab('InActive')">InActive</div>
+      <div class="ptab" [class.active]="selectedTab === 'Alerts'" (click)="selectTab('Alerts')">With Weather Alerts</div>
+    </div>
+    <app-button
+      [label]="'＋ Add Airport'"
+      variant="warning"
+      size="lg"
+      (click)="showModal('addAirport')">
+    </app-button>
+    <!-- <button class="btn btn-primary" (click)="showModal('addAirport')">＋ Add Airport</button> -->
+  </div>
+
+  <div class="table-card">
+    <div class="filter-row">
+      <input class="filter-input" placeholder="🔍  IATA code, name, city, country...">
+      <app-select-field
+        placeholder="All Regions"
+        [options]="regionOptions"
+        [model]="regionFilter">
+      </app-select-field>
+      <app-select-field
+        placeholder="All Status"
+        [options]="statusOptions"
+        [model]="statusFilter">
+      </app-select-field>
+      <!-- <select class="filter-select"><option>All Regions</option><option>Asia Pacific</option><option>Middle East</option><option>Europe</option><option>North America</option><option>South Asia</option><option>Oceania</option></select> -->
+      <!-- <select class="filter-select"><option>All Status</option><option>Active</option><option>Inactive</option></select> -->
+    </div>
+    <table>
+      <thead>
+        <tr><th>IATA</th><th>ICAO</th><th>Airport Name</th><th>City</th><th>Country</th><th>State</th><th>Timezone</th><th>Coordinates</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody *ngIf="airports.length > 0; else noData">
+        <tr *ngFor="let airport of airports" (click)="selectAirport(airport)">
+          <td><div class="apt-code-main">{{ airport.airportCode }}</div></td>
+          <td><div class="coord-text">{{ airport.icaoCode }}</div></td>
+          <td><div style="font-weight:600;color:var(--text-primary)">{{ airport.airportName }}</div></td>
+          <td>{{ airport.city }}</td><td>{{ airport.country }}</td><td style="color:var(--text-muted)">{{ airport.state }}</td>
+          <td><div style="font-size:12px;color:var(--text-muted)">{{ airport.timezone }}</div></td>
+          <td><div class="coord-text">{{ airport.latitude }}, {{ airport.longitude }}</div></td>
+          <td><span class="status s-active" [ngClass]="airport.isActive ? 's-active' : 's-inactive'"> {{ airport.isActive ? 'Active' : 'Inactive' }}</span></td>
+          <td>
+            <div class="inline-gap">
+              <app-button
+                [label]="'Edit'"
+                variant="secondary"
+                size="sm"
+                [stopPropagation]="true"
+                (click)="showModal('editAirport')">
+              </app-button>
+              <!-- <button class="btn btn-secondary btn-sm" (click)="showModal('editAirport')">Edit</button> -->
+               <!-- <button 
+                *ngIf="airport.isActive" 
+                class="btn btn-danger btn-sm"
+                (click)="deactivateAirport(airport)">
+                Deactivate
+              </button>
+               <button 
+                *ngIf="!airport.isActive" 
+                class="btn btn-success btn-sm"
+                (click)="activateAirport(airport)">
+                Activate
+              </button> -->
+              <!-- <button 
+                *ngIf="airport.isActive" 
+                class="btn btn-danger btn-sm">
+                Deactivate
+              </button> -->
+              <app-button
+                *ngIf="airport.isActive"
+                [label]="'Deactivate'"
+                variant="danger"
+                [stopPropagation]="true"
+                size="sm">
+              </app-button>
+              <app-button
+                *ngIf="!airport.isActive"
+                [label]="'Activate'"
+                variant="success"
+                [stopPropagation]="true"
+                size="sm">
+              </app-button>
+               <!-- <button 
+                *ngIf="!airport.isActive" 
+                class="btn btn-success btn-sm">
+                Activate
+              </button> -->
+            </div></td>
+        </tr>
+        <!-- <tr>
+          <td><div class="apt-code-main">DXB</div></td>
+          <td><div class="coord-text">OMDB</div></td>
+          <td><div style="font-weight:600;color:var(--text-primary)">Dubai International Airport</div></td>
+          <td>Dubai</td><td>UAE</td><td style="color:var(--text-muted)">Dubai</td>
+          <td><div style="font-size:12px;color:var(--text-muted)">UTC+4</div></td>
+          <td><div class="coord-text">25.2532° N, 55.3657° E</div></td>
+          <td><span class="status s-active">Active</span></td>
+          <td><div class="inline-gap"><button class="btn btn-secondary btn-sm" onclick="showModal('editAirportModal')">Edit</button><button class="btn btn-danger btn-sm">Deactivate</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="apt-code-main">LHR</div></td>
+          <td><div class="coord-text">EGLL</div></td>
+          <td><div style="font-weight:600;color:var(--text-primary)">London Heathrow Airport</div></td>
+          <td>London</td><td>United Kingdom</td><td style="color:var(--text-muted)">England</td>
+          <td><div style="font-size:12px;color:var(--text-muted)">UTC+0</div></td>
+          <td><div class="coord-text">51.4700° N, 0.4543° W</div></td>
+          <td><span class="status s-active">Active</span></td>
+          <td><div class="inline-gap"><button class="btn btn-secondary btn-sm" onclick="showModal('editAirportModal')">Edit</button><button class="btn btn-danger btn-sm">Deactivate</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="apt-code-main">JFK</div></td>
+          <td><div class="coord-text">KJFK</div></td>
+          <td><div style="font-weight:600;color:var(--text-primary)">John F. Kennedy Intl Airport</div></td>
+          <td>New York</td><td>USA</td><td style="color:var(--text-muted)">New York</td>
+          <td><div style="font-size:12px;color:var(--text-muted)">UTC-5</div></td>
+          <td><div class="coord-text">40.6413° N, 73.7781° W</div></td>
+          <td><span class="status s-active">Active</span></td>
+          <td><div class="inline-gap"><button class="btn btn-secondary btn-sm" onclick="showModal('editAirportModal')">Edit</button><button class="btn btn-danger btn-sm">Deactivate</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="apt-code-main">BOM</div></td>
+          <td><div class="coord-text">VABB</div></td>
+          <td><div style="font-weight:600;color:var(--text-primary)">Chhatrapati Shivaji Intl Airport</div></td>
+          <td>Mumbai</td><td>India</td><td style="color:var(--text-muted)">Maharashtra</td>
+          <td><div style="font-size:12px;color:var(--text-muted)">UTC+5:30</div></td>
+          <td><div class="coord-text">19.0896° N, 72.8656° E</div></td>
+          <td><span class="status s-active">Active</span></td>
+          <td><div class="inline-gap"><button class="btn btn-secondary btn-sm" onclick="showModal('editAirportModal')">Edit</button><button class="btn btn-danger btn-sm">Deactivate</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="apt-code-main" style="color:var(--text-muted)">CDG</div></td>
+          <td><div class="coord-text">LFPG</div></td>
+          <td><div style="font-weight:600;color:var(--text-secondary)">Charles de Gaulle Airport</div></td>
+          <td>Paris</td><td>France</td><td style="color:var(--text-muted)">Île-de-France</td>
+          <td><div style="font-size:12px;color:var(--text-muted)">UTC+1</div></td>
+          <td><div class="coord-text">49.0097° N, 2.5479° E</div></td>
+          <td><span class="status s-inactive">Inactive</span></td>
+          <td><div class="inline-gap"><button class="btn btn-secondary btn-sm" onclick="showModal('editAirportModal')">Edit</button><button class="btn btn-success btn-sm">Activate</button></div></td>
+        </tr> -->
+      </tbody>
+    </table>
+     <ng-template #noData>
+    <tr>
+      <td colspan="10" style="text-align:center; padding:20px; color:#888;">
+        No data found
+      </td>
+    </tr>
+  </ng-template>
+    <!-- <div class="pagination">
+      <div>6 of 42 airports · 40 active · 2 inactive</div>
+      <div class="page-buttons">
+        <button class="page-btn">‹</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">›</button>
+      </div>
+    </div> -->
+
+    <app-pagination
+      [currentPage]="currentPage"
+      [totalPages]="totalPages"
+      [totalItems]="totalItems"
+      [pageSize]="pageSize"
+      [entityName]="'airports'"
+      (pageChange)="onPageChange($event)">
+    </app-pagination>
+  </div>
+
+</div>
+
+
+<app-add-airports
+   *ngIf="isAddAirportOpen"
+   (close)="closeAddAirportModal()">
+</app-add-airports>
+
+<app-edit-airports
+   *ngIf="isEditAirportOpen"
+   (close)="closeEditAirportModal()">
+</app-edit-airports>
+
+
+
+
+
+
+<!-- MODULE: SearchModule (Public)
+     Angular: modules/search/search.module.ts
+     Components: SearchFormComponent, FlightResultsComponent
+                 FlightDetailCardComponent, CalendarFaresComponent
+     Services:
+       PublicFlightService:
+         GET  /api/public/flights/search?origin=SIN&destination=DXB&date=2026-03-05&passengers=1&class=Economy
+         GET  /api/public/flights/{id}
+         GET  /api/public/routes/autocomplete?q=SIN -->

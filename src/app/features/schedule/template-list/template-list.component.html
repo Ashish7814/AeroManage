@@ -1,0 +1,307 @@
+<!-- <div class="ng-page" id="page-schedule"> -->
+<div>
+
+  <div class="api-ref"><span class="api-method api-get">GET</span> <span>/api/schedule-templates</span> · <span class="api-method api-post">POST</span> <span>/api/schedule-templates/id/generate</span></div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+    <div class="page-tabs">
+      <div class="ptab active" [class.active]="selectedTab === 'All'" (click)="activeTab('All')">All Templates</div>
+      <div class="ptab" [class.active]="selectedTab === 'Active'" (click)="activeTab('Active')">Active</div>
+      <div class="ptab" [class.active]="selectedTab === 'Inactive'" (click)="activeTab('Inactive')">Inactive</div>
+      <div class="ptab" [class.active]="selectedTab === 'Log'" (click)="activeTab('Log')">Generation Log</div>
+    </div>
+    <div class="inline-gap">
+      <app-button
+        label="⚡ Generate Flights"
+        variant="secondary"
+        (click)="showModal('generateFlights')">
+      </app-button>
+      <app-button
+        label="＋ New Template"
+        variant="warning"
+        (click)="showModal('addTemplate')">
+      </app-button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="filter-row">
+      <input class="filter-input" placeholder="🔍  Template name, route, prefix...">
+      <!-- <app-select-field
+        placeholder="All Recurrence"
+        [options]="recurrenceOptions"
+        [model]="recurrenceFilter">
+      </app-select-field> -->
+       <app-select-field
+        placeholder="All Recurrence">
+      </app-select-field>
+      <app-select-field
+        placeholder="All Routes"
+        [options]="routeOptions"
+        [model]="routeFilter"
+        (valueChange)="onRouteChange($event)">
+      </app-select-field>
+        
+      <!-- <select class="filter-select"><option>All Recurrence</option><option>Daily</option><option>Weekly</option><option>Monthly</option></select> -->
+      <!-- <select class="filter-select"><option>All Routes</option><option>SIN → DXB</option><option>DXB → LHR</option><option>JFK → SIN</option></select> -->
+    </div>
+
+
+    <div
+      class="tmpl-card"
+      *ngFor="let tmpl of templates"
+      [style.opacity]="!tmpl.isActive ? 0.55 : 1">
+
+      <div class="tmpl-icon">📋</div>
+
+      <div>
+        <div class="tmpl-name"> {{tmpl.route.originAirport.airportCode}}–{{tmpl.route.destinationAirport.airportCode}} {{tmpl.templateName}}</div>
+
+        <div class="tmpl-route">
+          {{tmpl.route.originAirport.airportCode}} → {{tmpl.route.destinationAirport.airportCode}}
+          ·  Route {{tmpl.route.routeCode}}
+          · Prefix: {{tmpl.flightNumberPrefix}}
+          · Aircraft: {{tmpl.aircraft.aircraftType}}
+        </div>
+
+        <!-- <div class="tmpl-recur">
+          {{tmpl.recurrence.recurrenceType}}
+          · Departs {{tmpl.departureTime}}
+          → Arrives {{tmpl.arrivalTime}}
+          · Valid: {{tmpl.startDate}} – {{tmpl.endDate}}
+        </div> -->
+
+        <div class="tmpl-recur">
+          <strong>
+            {{ tmpl.recurrence.recurrenceType }}
+          </strong>
+
+          · Departs {{ formatTime(tmpl.departureTime) }}
+          → Arrives {{ formatTime(tmpl.arrivalTime) }}
+
+          · Valid:
+          {{ formatDate(tmpl.startDate) }} – {{ formatDate(tmpl.endDate) }}
+        </div>
+
+        <!-- Days -->
+        <div class="day-chips">
+
+          <div
+            class="day-chip"
+            *ngFor="let day of days"
+            [class.on]="isDayActive(tmpl, day)"
+          >
+            {{day}}
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Right section -->
+      <div class="tmpl-meta">
+
+       <div class="tmpl-price" *ngFor="let price of tmpl.pricings">
+        ${{ price.price }}
+      </div>
+
+      <!-- <div class="tmpl-price">
+        ${{ tmpl.pricings[0]?.price }}
+      </div> -->
+
+        <div class="tmpl-price-lbl">
+          from / Economy
+        </div>
+
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+
+          <span
+            class="status"
+            [ngClass]="tmpl.isActive ? 's-active' : 's-inactive'"
+          >
+            {{tmpl.isActive ? 'Active' : 'Inactive'}}
+          </span>
+
+          <div class="inline-gap" *ngIf="tmpl.isActive">
+
+            <app-button
+              label="Edit"
+              size="sm"
+              variant="secondary"
+              (click)="showModal('editTemplate')">
+            </app-button>
+
+            <app-button
+              label="⚡ Generate"
+              size="sm"
+              variant="secondary"
+              (click)="showModal('genertateFlightFromTemplate')">
+            </app-button>
+
+            <app-button
+              label="Deactivate"
+              size="sm"
+              variant="danger">
+            </app-button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+   
+
+    </div>
+       <!-- <app-pagination
+      [currentPage]="currentPage"
+      [totalPages]="totalPages"
+      [totalItems]="totalItems"
+      [pageSize]="pageSize"
+      (pageChange)="onPageChange($event)">
+    </app-pagination> -->
+
+    <!-- <div class="tmpl-card">
+      <div class="tmpl-icon">📋</div>
+      <div>
+        <div class="tmpl-name">SIN–DXB Morning Express</div>
+        <div class="tmpl-route">SIN → DXB · Route SIN-DXB-001 · Prefix: AM · B777-300ER</div>
+        <div class="tmpl-recur">Weekly · Departs 09:45 → Arrives 17:30 · Valid: Jan 1 – Dec 31, 2026</div>
+        <div class="day-chips">
+          <div class="day-chip on">MON</div><div class="day-chip">TUE</div><div class="day-chip on">WED</div>
+          <div class="day-chip">THU</div><div class="day-chip on">FRI</div><div class="day-chip">SAT</div><div class="day-chip on">SUN</div>
+        </div>
+      </div>
+      <div class="tmpl-meta">
+        <div class="tmpl-price">$480</div><div class="tmpl-price-lbl">from / Economy</div>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <span class="status s-active">Active</span>
+          <div class="inline-gap">
+            <button class="btn btn-secondary btn-sm" onclick="showModal('editTemplateModal')">Edit</button>
+            <button class="btn btn-secondary btn-sm" onclick="showModal('generateFlightsModal')">⚡ Generate</button>
+            <button class="btn btn-danger btn-sm">Deactivate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tmpl-card">
+      <div class="tmpl-icon">📋</div>
+      <div>
+        <div class="tmpl-name">DXB–LHR Premium Service</div>
+        <div class="tmpl-route">DXB → LHR · Route DXB-LHR-002 · Prefix: AM · A380-800</div>
+        <div class="tmpl-recur">Daily · Departs 11:00 → Arrives 15:45 · Valid: Jan 1 – Dec 31, 2026</div>
+        <div class="day-chips">
+          <div class="day-chip on">MON</div><div class="day-chip on">TUE</div><div class="day-chip on">WED</div>
+          <div class="day-chip on">THU</div><div class="day-chip on">FRI</div><div class="day-chip on">SAT</div><div class="day-chip on">SUN</div>
+        </div>
+      </div>
+      <div class="tmpl-meta">
+        <div class="tmpl-price">$620</div><div class="tmpl-price-lbl">from / Economy</div>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <span class="status s-active">Active</span>
+          <div class="inline-gap">
+            <button class="btn btn-secondary btn-sm" onclick="showModal('editTemplateModal')">Edit</button>
+            <button class="btn btn-secondary btn-sm" onclick="showModal('generateFlightsModal')">⚡ Generate</button>
+            <button class="btn btn-danger btn-sm">Deactivate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tmpl-card">
+      <div class="tmpl-icon">📋</div>
+      <div>
+        <div class="tmpl-name">JFK–SIN Transpacific</div>
+        <div class="tmpl-route">JFK → SIN · Route JFK-SIN-003 · Prefix: AM · B787-9</div>
+        <div class="tmpl-recur">Weekly · Departs 13:20 → Arrives 07:15+1 · Valid: Mar 1 – Nov 30, 2026</div>
+        <div class="day-chips">
+          <div class="day-chip">MON</div><div class="day-chip on">TUE</div><div class="day-chip">WED</div>
+          <div class="day-chip on">THU</div><div class="day-chip">FRI</div><div class="day-chip on">SAT</div><div class="day-chip">SUN</div>
+        </div>
+      </div>
+      <div class="tmpl-meta">
+        <div class="tmpl-price">$890</div><div class="tmpl-price-lbl">from / Economy</div>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <span class="status s-active">Active</span>
+          <div class="inline-gap">
+            <!-- <<button class="btn btn-secondary btn-sm" onclick="showModal('editTemplateModal')">Edit</button>> --
+            <button class="btn btn-secondary btn-sm" onclick="showModal('generateFlightsModal')">⚡ Generate</button>
+            <button class="btn btn-danger btn-sm">Deactivate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tmpl-card" style="opacity:0.55">
+      <div class="tmpl-icon">📋</div>
+      <div>
+        <div class="tmpl-name">BOM–CDG Winter Route</div>
+        <div class="tmpl-route">BOM → CDG · Route BOM-CDG-004 · Prefix: AM · A350-900</div>
+        <div class="tmpl-recur">Monthly · 1st & 15th · Departs 22:00 → Arrives 06:30+1</div>
+        <div class="day-chips">
+          <div class="day-chip">MON</div><div class="day-chip">TUE</div><div class="day-chip">WED</div>
+          <div class="day-chip">THU</div><div class="day-chip">FRI</div><div class="day-chip">SAT</div><div class="day-chip">SUN</div>
+        </div>
+      </div>
+      <div class="tmpl-meta">
+        <div class="tmpl-price">$540</div><div class="tmpl-price-lbl">from / Economy</div>
+        <div style="margin-top:8px"><span class="status s-inactive">Inactive</span></div>
+      </div>
+    </div> -->
+
+    <!-- <div class="pagination">
+      <div>4 templates · 3 active · 1 inactive</div>
+      <div class="page-buttons">
+        <button class="page-btn">‹</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">›</button>
+      </div>
+    </div> -->
+    <app-pagination
+      [currentPage]="currentPage"
+      [totalPages]="totalPages"
+      [totalItems]="totalItems"
+      [pageSize]="pageSize"
+      [entityName]="'schedule templates'"
+      (pageChange)="onPageChange($event)">
+    </app-pagination>
+  </div>
+
+</div>
+
+
+<app-add-schedule-template
+  *ngIf="isScheduleTemplate"
+  (close)="closeScheduleTemplate()">
+</app-add-schedule-template>
+
+<app-generate-flights
+  *ngIf="isGenerateFlightTemplate"
+  (close)="closeFlightTemplate()">
+</app-generate-flights>
+
+<app-edit-schedule-template
+  *ngIf="isEditScheduleTemplate"
+  (close)="closeEditScheduleTemplate()">
+</app-edit-schedule-template>
+
+<app-generate-flights
+  *ngIf="isGenertateFlightFromTemplate"
+  (close)="closeGenertateFlightFromTemplate()">
+</app-generate-flights>
+
+
+
+<!-- MODULE: AircraftFleetModule
+     Angular: modules/aircraft-fleet/aircraft-fleet.module.ts
+     Components: AircraftListComponent, AddAircraftModalComponent
+                 UpdateAircraftStatusModalComponent, AircraftDetailDrawerComponent
+     Services:
+       AircraftService:
+         GET    /api/aircraft?page=1&limit=20&status=&type=
+         POST   /api/aircraft
+         GET    /api/aircraft/{id}
+         PUT    /api/aircraft/{id}
+         PUT    /api/aircraft/{id}/status
+         DELETE /api/aircraft/{id} -->

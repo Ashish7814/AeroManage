@@ -1,0 +1,18 @@
+<div class="modal-overlay" (click)="close.emit()">
+
+  <div class="modal"
+       [ngClass]="'modal-' + size"
+       (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div class="modal-title">{{ title }}</div>
+      <button class="modal-close" (click)="close.emit()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <ng-content></ng-content>
+    </div>
+
+  </div>
+
+</div>

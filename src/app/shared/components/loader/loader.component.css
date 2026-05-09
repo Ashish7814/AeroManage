@@ -1,0 +1,58 @@
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5,12,31,0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  gap: 1.25rem;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.spinner {
+  position: relative;
+  width: 52px;
+  height: 52px;
+}
+
+.spinner::before,
+.spinner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+}
+
+.spinner::before {
+  border-top-color: var(--cobalt-bright);
+  border-right-color: var(--cobalt-bright);
+  animation: spin 0.9s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+.spinner::after {
+  border-bottom-color: var(--sky);
+  border-left-color: var(--sky);
+  animation: spin 0.9s cubic-bezier(0.5, 0, 0.5, 1) 0.3s infinite reverse;
+  opacity: 0.5;
+}
+
+.loader-text {
+  font-size: 0.75rem;
+  font-family: 'DM Mono', monospace;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  animation: blink 1.4s ease infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }

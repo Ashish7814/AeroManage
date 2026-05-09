@@ -1,0 +1,42 @@
+<div class="table-card">
+  <table>
+
+    <thead>
+      <tr>
+        <th *ngFor="let col of columns">{{ col }}</th>
+        <th *ngIf="showActions">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let row of data">
+
+        <td *ngFor="let col of columns">
+          {{ row[col] }}
+        </td>
+
+        <td *ngIf="showActions" class="inline-gap">
+
+          <app-button
+            label="Status"
+            variant="secondary"
+            size="sm"
+            (click)="statusClick.emit(row)">
+          </app-button>
+
+          <app-button
+            label="Alert"
+            variant="secondary"
+            size="sm"
+            (click)="alertClick.emit(row)">
+          </app-button>
+
+        </td>
+
+      </tr>
+
+    </tbody>
+
+  </table>
+</div>

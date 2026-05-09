@@ -1,0 +1,5 @@
+<app-booking-header  [currentStep]="currentStep"></app-booking-header>
+<app-booking-search  *ngIf="currentStep === 1" (stepChange)="goToStep($event)"></app-booking-search>
+<app-booking-passenger *ngIf="currentStep === 2" (stepChange)="goToStep($event)"></app-booking-passenger>
+<app-booking-seats-extras *ngIf="currentStep === 3" (stepChange)="goToStep($event)"></app-booking-seats-extras>
+<app-booking-payment *ngIf="currentStep === 4" (stepChange)="goToStep($event)"></app-booking-payment>

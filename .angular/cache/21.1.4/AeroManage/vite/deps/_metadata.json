@@ -1,0 +1,70 @@
+{
+  "hash": "f5f6d3d2",
+  "configHash": "0ccd8a11",
+  "lockfileHash": "67a8fb5a",
+  "browserHash": "caec2b6f",
+  "optimized": {
+    "@angular/common": {
+      "src": "../../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
+      "file": "@angular_common.js",
+      "fileHash": "d2277d59",
+      "needsInterop": false
+    },
+    "@angular/common/http": {
+      "src": "../../../../../../../node_modules/@angular/common/fesm2022/http.mjs",
+      "file": "@angular_common_http.js",
+      "fileHash": "7450e8f3",
+      "needsInterop": false
+    },
+    "@angular/core": {
+      "src": "../../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "68915879",
+      "needsInterop": false
+    },
+    "@angular/forms": {
+      "src": "../../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
+      "file": "@angular_forms.js",
+      "fileHash": "e960c35d",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "24ab44c3",
+      "needsInterop": false
+    },
+    "@angular/router": {
+      "src": "../../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
+      "file": "@angular_router.js",
+      "fileHash": "3c27d11a",
+      "needsInterop": false
+    },
+    "rxjs": {
+      "src": "../../../../../../../node_modules/rxjs/dist/esm5/index.js",
+      "file": "rxjs.js",
+      "fileHash": "c2f56d82",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-JGDHTDTK": {
+      "file": "chunk-JGDHTDTK.js"
+    },
+    "chunk-O5YZGRNV": {
+      "file": "chunk-O5YZGRNV.js"
+    },
+    "chunk-2EGBF4BZ": {
+      "file": "chunk-2EGBF4BZ.js"
+    },
+    "chunk-R4XUJR4W": {
+      "file": "chunk-R4XUJR4W.js"
+    },
+    "chunk-WU4UZX2E": {
+      "file": "chunk-WU4UZX2E.js"
+    },
+    "chunk-I4ET5GYE": {
+      "file": "chunk-I4ET5GYE.js"
+    }
+  }
+}

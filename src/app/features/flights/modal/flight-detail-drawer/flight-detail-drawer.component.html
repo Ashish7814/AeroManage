@@ -1,0 +1,447 @@
+<div class="drawer" [class.open]="isOpen">
+
+  <!-- HEADER -->
+  <div class="drawer-head" *ngIf="flight">
+    <div>
+      <div class="drawer-fn">{{ flight.flightNumber }}</div>
+      <div style="margin-top:6px">
+        <span class="status" [ngClass]="statusClass(flight.flightStatus)">
+          {{ flight.flightStatus}}
+        </span>
+      </div>
+    </div>
+    <app-button
+      [label]="'✕'"
+       variant="modal-close"
+      size="md"
+      (click)="closeDrawer()">
+    </app-button>
+    <!-- <button class="modal-close" (click)="closeDrawer()">✕</button> -->
+  </div>
+
+  <div class="drawer-tabs">
+    <div class="drawer-tab" [class.active]="activeTab==='overview'" (click)="switchTab('overview')">Overview</div>
+    <div class="drawer-tab" [class.active]="activeTab==='crew'" (click)="switchTab('crew')">Crew</div>
+    <div class="drawer-tab" [class.active]="activeTab==='history'" (click)="switchTab('history')">Status History</div>
+    <div class="drawer-tab" [class.active]="activeTab==='notifications'" (click)="switchTab('notifications')">Alerts</div>
+    <div class="drawer-tab" [class.active]="activeTab==='delays'" (click)="switchTab('delays')">Delays</div>
+  </div>
+
+  <div class="drawer-body" *ngIf="flight">
+    
+
+    <!-- OVERVIEW -->
+    <ng-container *ngIf="activeTab === 'overview'">
+       <div style="font-size:11px;color:var(--text-muted);margin-bottom:14px;font-family:'JetBrains Mono',monospace;">GET /api/flights/flightNumber — Flight entity</div>
+
+      <div class="route-hero">
+        <div>
+          <div class="rh-code">{{ flight.route.originAirport.airportCode }}</div>
+          <div class="rh-city">{{ flight.route.originAirport.city }}</div>
+          <div class="rh-time">{{ flight.departureDateTime | date:'HH:mm' }}</div>
+        </div>
+
+        <div class="rh-center">
+          <div class="rh-plane">✈</div>
+        </div>
+
+        <div style="text-align:right">
+          <div class="rh-code">{{ flight.route.destinationAirport.airportCode }}</div>
+          <div class="rh-city">{{ flight.route.destinationAirport.city }}</div>
+          <div class="rh-time">{{ flight.arrivalDateTime | date:'HH:mm' }}</div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-lbl">Aircraft</div>
+          <div class="info-val">{{ flight.aircraft.aircraftType }}</div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-lbl">Registration</div>
+          <div class="info-val mono gold">{{ flight.aircraft.registrationNumber }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-lbl">Dep. Gate</div>
+          <div class="info-val mono gold">{{ flight.departureGate }}</div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-lbl">Arr. Gate</div>
+          <div class="info-val mono gold">{{ flight.arrivalGate }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-lbl">Route Code</div>
+          <div class="info-val">{{ flight.route.routeCode }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-lbl">Route Distance</div>
+          <div class="info-val">{{ flight.route.distance }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-lbl">Est. Duration</div>
+          <div class="info-val">{{ flight.route.estimatedDuration }}</div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-lbl">Flight Number</div>
+          <div class="info-val">{{ flight.flightNumber }}</div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-lbl">Seats</div>
+          <div class="info-val">
+            {{ flight.availableEconomySeats }} /
+            {{ flight.availableBusinessSeats }} /
+            {{ flight.availableFirstClassSeats }}
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-lbl">Base Price</div>
+          <!-- <div class="info-val">{{ flight.basePrice }} {{ flight.currency }}</div> -->
+        </div>
+       
+      </div>
+
+
+      <!-- Fare & Availability -->
+      <div style="margin-bottom: 18px;">
+          <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;font-weight:700">
+            Fare &amp; Availability
+          </div>
+          <div class="price-row">
+            <div class="price-card">
+              <div class="price-cls">Economy</div>
+              <div class="price-amt">${{ flight.economyPrice }}</div>
+              <div class="price-seats">{{ flight.availableEconomySeats }} available</div>
+            </div>
+            <div class="price-card">
+              <div class="price-cls">Business</div>
+              <div class="price-amt">${{ flight.businessPrice }}</div>
+              <div class="price-seats">{{ flight.availableBusinessSeats }} available</div>
+            </div>
+            <div class="price-card">
+              <div class="price-cls">First Class</div>
+              <div class="price-amt">${{ flight.firstClassPrice }}</div>
+              <div class="price-seats">{{ flight.availableFirstClassSeats }} available</div>
+            </div>
+          </div>
+        </div>
+        
+
+      <div style="display:flex;gap:8px;margin-top:18px">
+        <app-button
+          [label]="'Update Status'"
+          variant="warning"
+          size="lg"
+          style="flex:1"
+          (click)="openModal('updateStatus')">
+        </app-button>
+        <app-button
+          [label]="'Manage Crew'"
+          variant="secondary"
+          size="lg"
+          style="flex:1"
+          (click)="openModal('assignCrew')">
+        </app-button>
+        <!-- <button class="btn btn-primary" style="flex:1" (click)="openModal('updateStatus')"> -->
+          <!-- Update Status -->
+        <!-- </button> -->
+        <!-- <button class="btn btn-secondary" style="flex:1" (click)="openModal('assignCrew')"> -->
+          <!-- Manage Crew -->
+        <!-- </button> -->
+      </div>
+
+    </ng-container>
+
+    <!-- HISTORY -->
+
+    <ng-container *ngIf="activeTab === 'history'">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:14px;font-family:'JetBrains Mono',monospace;">GET /api/flights/id/status-history — FlightStatusHistory entity</div>
+
+      <div *ngFor="let h of statusHistory; let i = index" class="history-item">
+
+        <div class="history-line">
+
+          <div
+            class="history-dot"
+            [ngStyle]="{ 'background': i === 0 ? 'var(--emerald)' : null }">
+          </div>
+
+          <div
+            *ngIf="i < statusHistory.length - 1"
+            class="history-connector">
+          </div>
+
+        </div>
+
+        <div class="history-content">
+
+          <div class="history-change">
+
+            <ng-container *ngIf="h.oldStatus !== '—'">
+              <span style="color:var(--text-muted)">
+                {{ h.oldStatus }}
+              </span>
+              →
+            </ng-container>
+
+            <span style="color:var(--text-primary); font-weight:600">
+              {{ h.newStatus }}
+            </span>
+
+          </div>
+
+          <div class="history-reason">
+            {{ h.reason }}
+          </div>
+
+          <div class="history-meta">
+            {{ h.changedAt }} · Changed by {{ h.changedBy.firstName }}
+          </div>
+
+        </div>
+
+      </div>
+
+      <div style="margin-top:16px">
+        <app-button
+          [label]="'＋ Add Status Update'"
+          variant="secondary"
+          size="lg"
+          style="width:100%; justify-content:center"
+          (click)="openModal('updateStatus')">
+        </app-button>
+        <!-- <button -->
+          <!-- class="btn btn-secondary" -->
+          <!-- style="width:100%; justify-content:center" -->
+          <!-- (click)="openModal('updateStatus')"> -->
+
+          <!-- ＋ Add Status Update -->
+
+        <!-- </button> -->
+      </div>
+
+    </ng-container>
+
+    <!-- CREW -->
+
+    <ng-container *ngIf="activeTab === 'crew'">
+
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:14px;font-family:'JetBrains Mono',monospace;">
+        GET /api/flights/id/crew — FlightCrew entity
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-size:13px;color:var(--text-muted)">
+          {{ crew.length }} crew assigned
+        </div>
+        
+        <app-button
+          [label]="'＋ Assign'"
+          variant="secondary"
+          size="sm"
+          (click)="openModal('assignCrew')">
+        </app-button>
+        <!-- <button -->
+          <!-- class="btn btn-secondary btn-sm" -->
+          <!-- (click)="openModal('assignCrew')" -->
+          <!-- > -->
+          <!-- ＋ Assign -->
+        <!-- </button> -->
+      </div>
+
+      <!-- <div *ngFor="let c of crew" > -->
+
+         <div *ngFor="let c of crew" class="crew-item" style="display:flex;align-items:center;margin-bottom:12px">
+
+        <div class="crew-av" style="width:36px;height:36px;border-radius:50%;background:var(--text-muted);color:#fff;display:flex;align-items:center;justify-content:center;margin-right:12px">
+          {{ getCrewInitials(c.users.firstName + ' ' + c.users.lastName) }}
+        </div>
+
+        <div style="flex:1;display:flex;flex-direction:column;gap:2px">
+          <div class="crew-name" style="font-weight:600"> {{ c.users.firstName }} {{ c.users.lastName }}</div>
+          <div class="crew-role" style="font-size:13px;color:var(--text-secondary)">{{ c.users.roles.roleName }}</div>
+          <div class="crew-contact" style="font-size:12px;color:var(--text-muted)">
+            {{ c.users.email || '-' }} · {{ c.users.phoneNumber || '-' }}
+          </div>
+        </div>
+
+        <app-button
+          [label]="'Remove'"
+          variant="danger"
+          size="sm"
+          (click)="removeCrew(c.flightCrewId)">
+        </app-button> 
+        <!-- <button class="btn btn-danger btn-sm" (click)="removeCrew(c.flightCrewId)"> -->
+          <!-- Remove -->
+        <!-- </button> -->
+
+      <!-- </div> -->
+
+      </div>
+      
+
+    </ng-container>
+
+    <!-- NOTIFICATIONS -->
+
+    <ng-container *ngIf="activeTab === 'notifications'">
+
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:14px;font-family:'JetBrains Mono',monospace;">
+        GET /api/flights/id/notifications — FlightNotification entity
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-size:13px;color:var(--text-muted)">
+          {{ activeNotificationsCount }} active ·
+          {{ resolvedNotificationsCount }} resolved
+        </div>
+
+        <app-button
+          [label]="'＋ Add Alert'"
+          variant="secondary"
+          size="sm"
+          (click)="openModal('addNotifModal')">
+        </app-button>
+        <!-- <button -->
+          <!-- class="btn btn-secondary btn-sm" -->
+          <!-- (click)="openModal('addNotifModal')"> -->
+          <!-- ＋ Add Alert -->
+        <!-- </button> -->
+      </div>
+
+      <div
+        *ngFor="let n of notification"
+        class="notif-item"
+        [style.opacity]="n.isResolved ? 0.55 : 1">
+
+        <div
+          class="notif-circle"
+          [ngClass]="{
+            'nc-critical': n.severity === 'Critical',
+            'nc-warning': n.severity === 'Warning',
+            'nc-info': n.severity === 'Info'
+          }">
+        </div>
+
+        <div style="flex:1">
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+
+            <span
+              class="notif-tag"
+              [ngClass]="{
+                'nt-delay': n.notificationType === 'Delay',
+                'nt-gate': n.notificationType === 'GateChange',
+                'nt-weather': n.notificationType === 'Weather',
+                'nt-board': n.notificationType === 'Boarding'
+              }">
+
+              {{ n.notificationType }}
+
+            </span>
+
+            <span
+              *ngIf="n.isResolved"
+              style="font-size:10px;color:var(--emerald)">
+              ✓ Resolved
+            </span>
+
+            <span
+              *ngIf="!n.isResolved"
+              style="font-size:10px;color:var(--crimson)">
+              ● Active
+            </span>
+
+          </div>
+
+          <div class="notif-msg">
+            {{ n.message }}
+          </div>
+
+          <div class="notif-time">
+            {{ n.createdAt | date:'short' }}
+          </div>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+
+    <!-- DELAYS -->
+
+    <ng-container *ngIf="activeTab === 'delays'">
+
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:14px;font-family:'JetBrains Mono',monospace;">
+        GET /api/flights/id/delay-reasons — FlightDelayReason entity
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-size:13px;color:var(--text-muted)">
+          {{ delayReason.length }} delay{{ delayReason.length !== 1 ? 's' : '' }} logged
+        </div>
+
+        <app-button
+          [label]="'＋ Log Delay'"
+          variant="secondary"
+          size="sm"
+          (click)="openModal('addDelayModal')">
+        </app-button>
+        <!-- <button -->
+          <!-- class="btn btn-secondary btn-sm" -->
+          <!-- (click)="openModal('addDelayModal')"> -->
+          <!-- ＋ Log Delay -->
+        <!-- </button> -->
+      </div>
+
+      <!-- Delay Items -->
+      <div *ngFor="let d of delayReason" class="delay-item" style="margin-bottom:16px;">
+
+        <div class="info-item" style="margin-bottom:10px">
+          <div class="info-lbl">Delay Type</div>
+          <div class="info-val">
+            <span class="status s-warning">{{ d.delayType }}</span>
+          </div>
+        </div>
+
+        <div class="info-item" style="margin-bottom:10px">
+          <div class="info-lbl">Delay Duration</div>
+          <div class="info-val mono" style="color:var(--amber)">
+            {{ d.delayMinutes }} minutes
+          </div>
+        </div>
+
+        <div class="info-item" style="margin-bottom:10px">
+          <div class="info-lbl">Reason</div>
+          <div class="info-val" style="font-size:13px;color:var(--text-secondary)">
+            {{ d.reason }}
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-lbl">Reported By · At</div>
+          <div class="info-val">
+          {{ d.reportedBy.firstName }} {{ d.reportedBy.lastName }} · {{ d.reportedAt | date:'short' }}
+          </div>
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+  <!-- <app-update-flight-status
+    *ngIf="isUpdateStatusModalOpen"
+    [flight]="flight"
+    (close)="closeUpdateStatusModal()">
+  </app-update-flight-status> -->
+
+<!-- </div> -->
+
+

@@ -1,0 +1,69 @@
+
+<!--⑦ CREATE SCHEDULE TEMPLATE MODAL — ScheduleManagementModule
+     Service: POST /api/schedule-templates (FlightScheduleTemplate entity)
+     ================================================================ -->
+<div class="modal-overlay open">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title">Create Schedule Template</div>
+      <app-button
+       [label]="'✕'"
+       variant="modal-close"
+       size="md"
+       (click)="closeModal()">
+      </app-button>
+      <!-- <button class="modal-close" (click)="closeModal()">✕</button> -->
+    </div>
+    <div class="modal-body">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:18px;font-family:'JetBrains Mono',monospace;">POST /api/schedule-templates — FlightScheduleTemplate entity</div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Template Name</label><input class="form-control" placeholder="SIN–DXB Morning Express"></div>
+        <div class="form-group"><label>Flight Number Prefix</label><input class="form-control" placeholder="AM" value="AM"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Route</label>
+          <select class="form-control"><option>SIN → DXB (Route ID: 1)</option><option>DXB → LHR (Route ID: 2)</option><option>JFK → SIN (Route ID: 3)</option></select>
+        </div>
+        <div class="form-group"><label>Aircraft (optional)</label>
+          <select class="form-control"><option>— Not assigned —</option><option>9V-SKB — B777-300ER</option><option>A6-EVE — A380-800</option><option>9V-SCD — B787-9</option></select>
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>Recurrence Type</label>
+          <select class="form-control"><option>Daily</option><option selected>Weekly</option><option>Monthly</option></select>
+        </div>
+        <div class="form-group"><label>Days of Week</label><input class="form-control" placeholder="Mon,Wed,Fri,Sun"></div>
+        <div class="form-group"><label>Day of Month</label><input class="form-control" type="number" placeholder="1" min="1" max="31"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Departure Time</label><input type="time" class="form-control" value="09:45"></div>
+        <div class="form-group"><label>Arrival Time</label><input type="time" class="form-control" value="17:30"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Start Date</label><input type="date" class="form-control" value="2026-03-01"></div>
+        <div class="form-group"><label>End Date (optional)</label><input type="date" class="form-control"></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>Economy Price ($)</label><input class="form-control" type="number" placeholder="480.00"></div>
+        <div class="form-group"><label>Business Price ($)</label><input class="form-control" type="number" placeholder="1840.00"></div>
+        <div class="form-group"><label>First Class Price ($)</label><input class="form-control" type="number" placeholder="4200.00"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <app-button
+        [label]="'Cancel'"
+        variant="secondary"
+        size="lg"
+        (click)="closeModal()">
+      </app-button>
+      <app-button
+        [label]="'Create Template'"
+        variant="warning"
+        size="lg"
+        (click)="closeModal()">
+      </app-button>
+      <!-- <button class="btn btn-secondary" (click)="closeModal()">Cancel</button> -->
+      <!-- <button class="btn btn-primary" (click)="closeModal()">Create Template</button> -->
+    </div>
+  </div>
+</div>

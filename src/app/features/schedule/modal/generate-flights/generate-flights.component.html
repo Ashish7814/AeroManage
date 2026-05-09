@@ -1,0 +1,45 @@
+
+<!-- ⑨ GENERATE FLIGHTS MODAL — ScheduleManagementModule
+     Service: POST /api/schedule-templates/{id}/generate
+     ================================================================ -->
+<div class="modal-overlay open">
+  <div class="modal modal-md">
+    <div class="modal-header">
+      <div class="modal-title">Generate Flights from Template</div>
+      <app-button
+       [label]="'✕'"
+       variant="modal-close"
+       size="md"
+       (click)="closeModal()">
+      </app-button>
+      <!-- <button class="modal-close" (click)="closeModal()">✕</button> -->
+    </div>
+    <div class="modal-body">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:18px;font-family:'JetBrains Mono',monospace;">POST /api/schedule-templates/id/generate</div>
+      <div class="form-group"><label>Template</label><input class="form-control" value="SIN–DXB Morning Express · Weekly Mon,Wed,Fri,Sun" readonly></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Generate From Date</label><input type="date" class="form-control" value="2026-03-01"></div>
+        <div class="form-group"><label>Generate Until Date</label><input type="date" class="form-control" value="2026-03-31"></div>
+      </div>
+      <div style="background:rgba(201,162,39,0.06);border:1px solid rgba(201,162,39,0.2);border-radius:8px;padding:14px;margin-top:4px">
+        <div style="font-size:12px;color:var(--text-muted)">Preview: This will generate approximately <span style="color:var(--gold-light);font-weight:700">9 flights</span> between Mar 1 – Mar 31, 2026 for Mon, Wed, Fri, Sun.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <app-button
+        [label]="'Cancel'"
+        variant="secondary"
+        size="lg"
+        (click)="closeModal()">
+      </app-button>
+      <app-button
+        [label]="'⚡ Generate 9 Flights'"
+        variant="warning"
+        size="lg"
+        (click)="closeModal()">
+      </app-button>
+      <!-- <button class="btn btn-secondary" (click)="closeModal()">Cancel</button> -->
+      <!-- <button class="btn btn-success" onclick="closeModal('generateFlightsModal')">⚡ Generate 9 Flights</button> -->
+    </div>
+  </div>
+</div>

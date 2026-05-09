@@ -1,0 +1,313 @@
+<div class="main">
+    <div class="container">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <h2 id="page-title">Search Flights</h2>
+        <!-- <button class="btn btn-secondary" onclick="showMyBookings()">📋 My Bookings</button>
+        <button class="btn btn-secondary" onclick="showManage()">✏️ Manage Booking</button> -->
+    </div>
+
+    <!-- ══════════════════════════════════ STEP 1: SEARCH ══════════════════════════════════ -->
+    <div id="step-1" class="fade-in">
+        <div class="grid-2" [class.with-summary]="showSummary">
+            <div>
+                <!-- Search Card -->
+                <div class="card" style="margin-bottom:24px">
+                    <div class="card-header">
+                        <div class="card-header-icon">🔍</div>
+                        <div>
+                        <h2>Find Flights</h2>
+                        <p>API: GET /api/flights/searchFlight</p>
+                        </div>
+                    </div>
+                    <div class="card-body" [formGroup]="tripForm">
+                        <div class="trip-tabs">
+                            <!-- <button class="trip-tab active" onclick="setTripType('OneWay',this)">One Way</button>
+                            <button class="trip-tab" onclick="setTripType('RoundTrip',this)">Round Trip</button>
+                            <button class="trip-tab" onclick="setTripType('MultiCity',this)">Multi-City</button> -->
+                             <button
+                                type="button"
+                                class="trip-tab"
+                                [class.active]="tripType === 'OneWay'"
+                                (click)="setTripType('OneWay')">
+                                One Way
+                            </button>
+
+                            <button 
+                                type="button"
+                                class="trip-tab"
+                                [class.active]="tripType === 'RoundTrip'"
+                                (click)="setTripType('RoundTrip')">
+                                Round Trip
+                            </button>
+
+                            <button 
+                                type="button"
+                                class="trip-tab"
+                                [class.active]="tripType === 'MultiCity'"
+                                (click)="setTripType('MultiCity')">
+                                Multi-City
+                            </button>
+                        </div>
+
+                        <div class="route-group">
+                            <div >
+                                <label class="form-group" style="margin-bottom:6px">
+                                <small style="font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--ink-3)">From</small>
+                                </label>
+                                <div class="from-wrapper">
+                                    <input type="text" class="form-control" placeholder="Origin airport or city" formControlName="from" (input)="onFromSearch($event)"autocomplete="off" />
+                                    <!-- DROPDOWN -->
+                                    <div class="from-dropdown" *ngIf="fromSuggestions && fromSuggestions.length > 0">
+                                        <div *ngFor="let item of fromSuggestions" (mousedown)="selectFrom(item)" class="dropdown-item">
+                                            <strong>{{ item?.airportName }}</strong>
+                                            <small>({{ item?.airportCode }}) - {{ item?.city }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="error" *ngIf="tripForm.get('from')?.touched && tripForm.get('from')?.invalid">
+                                        Origin is required
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="swap-btn" (click)="swapRoutes()" title="Swap airports">⇄</button>
+                            <div>
+                                <label class="form-group" style="margin-bottom:6px">
+                                <small style="font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--ink-3)">To</small>
+                                </label>
+                                <div class="from-wrapper">
+                                    <input type="text" class="form-control" placeholder="Destination airport or city" formControlName="to" (input)="onToSearch($event)" autocomplete="off" />
+                                    <!-- DROPDOWN -->
+                                    <div class="from-dropdown" *ngIf="toSuggestions && toSuggestions.length > 0">
+                                        <div *ngFor="let item of toSuggestions" (mousedown)="selectTo(item)" class="dropdown-item">
+                                            <strong>{{ item?.airportName }}</strong>
+                                            <small>({{ item?.airportCode }}) - {{ item?.city }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="error" *ngIf="tripForm.get('to')?.touched && tripForm.get('to')?.invalid">
+                                    Destination is required
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="search-grid cols-4">
+                            <div class="form-group">
+                                <label>Departure Date</label>
+                                <input type="date" class="form-control" formControlName="departureDate" placeholder="mm/dd/yyyy">
+                                <div class="error" *ngIf="tripForm.get('departureDate')?.touched && tripForm.get('departureDate')?.invalid">
+                                    Departure date is required
+                                </div>
+                            </div>
+                            <div class="form-group" *ngIf="tripType === 'RoundTrip'">
+                                <label>Return Date</label>
+                                <input type="date" class="form-control" formControlName="returnDate" id="return-date" placeholder="mm/dd/yyyy">
+                                <div class="error" *ngIf="tripForm.get('returnDate')?.touched && tripForm.get('returnDate')?.invalid">
+                                    Return date is required
+                                </div>
+                            </div>
+                            <div class="form-group passenger-wrapper" #travellerBox>
+
+                                <label>Passengers</label>
+
+                                <div class="form-control" (click)="toggleTraveller()">
+                                    {{ totalPassengers }} Passenger
+                                </div>
+
+                                <div class="traveller-dropdown" *ngIf="showTraveller">
+                                    <div class="passenger-row">
+                                        <span>Adult</span>
+                                        <div class="counter">
+                                            <button class="count-btn" (click)="updateCount('adult','dec'); $event.stopPropagation()">-</button>
+                                            <span>{{ passengers.value.adult }}</span>
+                                            <button class="count-btn" (click)="updateCount('adult','inc'); $event.stopPropagation()">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="passenger-row">
+                                        <span>Children</span>
+                                        <div class="counter">
+                                            <button class="count-btn" (click)="updateCount('children','dec'); $event.stopPropagation()">-</button>
+                                            <span>{{ passengers.value.children }}</span>
+                                            <button class="count-btn" (click)="updateCount('children','inc'); $event.stopPropagation()">+</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="passenger-row">
+                                        <span>Infant</span>
+                                        <div class="counter">
+                                            <button class="count-btn" (click)="updateCount('infant','dec'); $event.stopPropagation()">-</button>
+                                            <span>{{ passengers.value.infant }}</span>
+                                            <button class="count-btn" (click)="updateCount('infant','inc'); $event.stopPropagation()">+</button>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <!-- <div class="form-group">
+                                <label>Passengers</label>
+                                <div class="form-control" (click)="toggleTraveller()" style="cursor:pointer">
+                                    {{ totalPassengers }} Passenger
+                                </div>
+                                <div class="traveller-dropdown" *ngIf="showTraveller">
+                                    <div class="passenger-row">
+                                        <span>Adult</span>
+                                        <button (click)="updateCount('adult','dec')">-</button>
+                                        <span>{{ passengers.value.adult }}</span>
+                                        <button (click)="updateCount('adult','inc')">+</button>
+                                    </div>
+
+                                    <div class="passenger-row">
+                                        <span>Children</span>
+                                        <button (click)="updateCount('children','dec')">-</button>
+                                        <span>{{ passengers.value.children }}</span>
+                                        <button (click)="updateCount('children','inc')">+</button>
+                                    </div>
+
+                                    <div class="passenger-row">
+                                        <span>Infant</span>
+                                        <button (click)="updateCount('infant','dec')">-</button>
+                                        <span>{{ passengers.value.infant }}</span>
+                                        <button (click)="updateCount('infant','inc')">+</button>
+                                    </div>
+
+                                </div>
+                                <!-- <select class="form-control" id="pax-count">
+                                <option value="1" selected>1 Passenger</option>
+                                <option value="2">2 Passengers</option>
+                                <option value="3">3 Passengers</option>
+                                <option value="4">4 Passengers</option>
+                                </select> --
+                            </div> -->
+                             
+                            <div class="form-group">
+                                <label>Class</label>
+                                <select class="form-control" formControlName="seatClass">
+                                <option value="Economy" selected>Economy</option>
+                                <option value="Business">Business</option>
+                                <option value="FirstClass">First Class</option>
+                                </select>
+                            </div>
+                           
+                        </div>
+
+                        <div class="btn-row">
+                            <button class="btn btn-primary btn-lg" (click)="searchFlights()">
+                                ✈ Search Flights
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                 <div id="results-section" style="display:none">
+                <!-- <div id="results-section" style="display:none"> -->
+                    <div class="section-divider"><span>Available Flights</span></div>
+                    <div id="flight-results"></div>
+                    <div class="continue-wrapper" *ngIf="selectedFlightId !== null">
+                        <!-- <button class="btn btn-primary" (click)="goToStep(2)">
+                            Continue with Selected Flight →
+                        </button> -->
+                    </div>
+                </div>
+            </div>
+            <div class="summary-card" *ngIf="showSummary">
+               <app-booking-summary></app-booking-summary>
+            </div>
+            <!-- <app-booking-summary></app-booking-summary> -->
+        </div>
+
+        
+    </div>
+
+      <div *ngIf="showResults">
+        <div class="section-divider">
+                <span>Available Flights</span>
+            </div>
+
+            <!-- LOADING -->
+            <div *ngIf="loading" style="padding:16px;color:gray">
+                Searching flights...
+            </div>
+
+            <!-- FLIGHT LIST -->
+            <div *ngIf="!loading && flights.length > 0">
+
+                <!-- <div *ngFor="let f of flights"
+                    class="flight-card"
+                    [class.selected]="selectedFlightId === f.id"
+                    (click)="selectFlight(f)"> -->
+                <div *ngFor="let f of flights"
+                    class="flight-card"
+                    [class.selected]="selectedFlightId === f.flightId"
+                    (click)="selectFlight(f)">
+
+                    <div class="flight-row">
+
+                        <!-- Airline -->
+                        <div class="airline-info">
+                        <!-- <div class="airline-badge">{{ f.airline }}</div> -->
+                        <div>
+                            <div class="flight-num">{{ f.flightNumber }}</div>
+                            <!-- <div class="airline-name">{{ f.airlineName }}</div> -->
+                        </div>
+                        </div>
+
+                        <!-- Route -->
+                        <div class="route-display">
+                        <div class="airport-col">
+                            <div class="time">{{ f.departureDateTime | duration }}</div>
+                            <div class="iata">{{ f.route.originAirport.airportCode }}</div>
+                        </div>
+
+                        <div class="duration-line">
+                            <div class="duration-bar">
+                            <div class="bar-line"></div>
+                            <span class="plane-icon">✈</span>
+                            <div class="bar-line"></div>
+                            </div>
+
+                            <div class="duration-text">{{ f.route.estimatedDuration }}</div>
+
+                            <!-- <span class="stops-badge"
+                                [class.direct]="f.stops === 0">
+                            {{ f.stops === 0 ? 'Direct' : f.stops + ' Stop' }}
+                            </span> -->
+                            <span class="stops-badge">
+                                Direct
+                            </span>
+                        </div>
+
+                        <div class="airport-col">
+                            <div class="time">{{ f.arrivalDateTime | duration }}</div>
+                            <div class="iata">{{ f.route.destinationAirport.airportCode }}</div>
+                        </div>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="price-col">
+                        <div class="price">
+                            ₹{{ f.economyPrice * totalPassengers }}
+                        </div>
+                        <div class="price-label">
+                            <!-- ₹{{ f.economyPrice }}/person · {{ f.class }} -->
+                            ₹{{ f.economyPrice }}/person · Economy
+                        </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- NO DATA -->
+            <div *ngIf="!loading && flights.length === 0">
+                No flights found
+            </div>
+
+        </div> 
+        <div class="continue-wrapper" *ngIf="selectedFlightId !== null">
+            <button class="btn btn-primary" (click)="goToStep(2)">
+                Continue with Selected Flight →
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+.chart-card {
+  background: #0f1923;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.chart-title {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.chart-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

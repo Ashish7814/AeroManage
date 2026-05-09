@@ -1,0 +1,43 @@
+<!-- <div class="app-layout">
+
+     <div class="ng-page">
+        <app-sidebar
+            [appName]="sidebarData.appName"
+            [appSub]="sidebarData.appSub"
+            [user]="sidebarData.user"
+            [flightBadge]="sidebarData.flightBadge"
+            [menuItems]="sidebarData.menu"
+        ></app-sidebar>
+
+
+       <div class="main">
+
+        <app-header></app-header>
+
+        <app-flight-dashboard></app-flight-dashboard>
+
+
+       </div>
+
+</div> -->
+
+<div class="app-layout" [class.collapsed]="isCollapsed">
+
+  <app-sidebar
+    [appName]="sidebarData.appName"
+    [appSub]="sidebarData.appSub"
+    [user]="sidebarData.user"
+    [class.collapsed]="isCollapsed"
+    [flightBadge]="sidebarData.flightBadge"
+    [menuItems]="sidebarData.menu"
+  ></app-sidebar>
+
+  <div class="topbar" >
+    <app-header [class.collapsed]="isCollapsed"></app-header>
+  </div>
+
+  <div class="main-content">
+      <app-flight-dashboard></app-flight-dashboard>
+    </div>
+
+</div>

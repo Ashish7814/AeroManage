@@ -1,0 +1,263 @@
+<!-- <div class="app-layout" id="appLayout"> -->
+<!-- -->
+  
+  <!-- <div class="main-content" id="mainContent"> -->
+    <!-- <app-header></app-header> -->
+    <!-- <div class="page-content"> -->
+      <!-- <app-sidebar></app-sidebar>  -->
+
+<!-- ================================================================
+     MODULE: DashboardModule
+     Angular: modules/dashboard/dashboard.module.ts
+     Components: DashboardComponent, KpiCardComponent, LiveMapComponent
+                 RecentFlightsComponent, NotificationsComponent, WeatherAlertsComponent
+     Services: DashboardService → GET /api/dashboard/summary
+               GET /api/flights?status=active&limit=5
+               GET /api/notifications?unread=true
+               GET /api/weather-alerts?active=true
+     ================================================================ -->
+
+<div class="ng-page active" id="page-dashboard">
+
+  <div class="api-ref"><span class="api-method api-get">GET</span> <span>/api/dashboard/summary</span> — FlightDashboard entity · KPI aggregates</div>
+
+  <!-- app-card × 4 (KpiCardComponent) -->
+  <div class="kpi-grid">
+    <div class="card gold fade-in" onclick="navigate('flights',document.getElementById('nav-flights'))">
+      <div class="card-header">
+        <div class="card-icon">🛫</div>
+        <div class="card-trend up">↑ 12%</div>
+      </div>
+      <h3>47</h3>
+      <p>Active Flights Today</p>
+      <div class="card-sub">8 in-flight · 12 boarding</div>
+    </div>
+    <div class="card emerald fade-in">
+      <div class="card-header">
+        <div class="card-icon">⏱</div>
+        <div class="card-trend up">↑ 3%</div>
+      </div>
+      <h3>94%</h3>
+      <p>On-Time Performance</p>
+      <div class="card-sub">Monthly rolling avg</div>
+    </div>
+    <div class="card sky fade-in" onclick="navigate('aircraft',document.getElementById('nav-aircraft'))">
+      <div class="card-header">
+        <div class="card-icon">✈</div>
+        <div class="card-trend up">+2</div>
+      </div>
+      <h3>28</h3>
+      <p>Aircraft Available</p>
+      <div class="card-sub">3 in maintenance</div>
+    </div>
+    <div class="card crimson fade-in">
+      <div class="card-header">
+        <div class="card-icon">⚠</div>
+        <div class="card-trend down">↑ 5</div>
+      </div>
+      <h3>3</h3>
+      <p>Active Alerts & Delays</p>
+      <div class="card-sub">2 weather · 1 technical</div>
+    </div>
+  </div>
+
+  <!-- LiveMapComponent: GET /api/flights?status=InFlight -->
+  <div class="live-map">
+    <div class="map-grid"></div>
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 25% 50%,rgba(52,152,219,0.07) 0%,transparent 55%),radial-gradient(ellipse 50% 70% at 75% 40%,rgba(14,155,106,0.05) 0%,transparent 55%)"></div>
+    <div class="map-label">LIVE FLIGHT TRACKER</div>
+    <div class="map-live"><div class="blink"></div> LIVE</div>
+    <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+      <path d="M 18% 58% Q 46% 18% 74% 36%" stroke="rgba(201,162,39,0.22)" stroke-width="1.5" fill="none" stroke-dasharray="5 5"/>
+      <path d="M 74% 36% Q 82% 58% 55% 68%" stroke="rgba(52,152,219,0.18)" stroke-width="1.5" fill="none" stroke-dasharray="5 5"/>
+      <path d="M 9% 40% Q 26% 26% 40% 30%" stroke="rgba(14,155,106,0.18)" stroke-width="1.5" fill="none" stroke-dasharray="5 5"/>
+    </svg>
+    <div class="map-airport" style="left:18%;top:58%"><div class="map-dot"></div><div class="map-code">SIN</div></div>
+    <div class="map-airport" style="left:74%;top:36%"><div class="map-dot" style="background:var(--sky)"></div><div class="map-code">DXB</div></div>
+    <div class="map-airport" style="left:40%;top:30%"><div class="map-dot" style="background:var(--emerald)"></div><div class="map-code">LHR</div></div>
+    <div class="map-airport" style="left:9%;top:40%"><div class="map-dot" style="background:var(--sky)"></div><div class="map-code">JFK</div></div>
+    <div class="map-airport" style="left:55%;top:68%"><div class="map-dot" style="background:var(--amber)"></div><div class="map-code">BOM</div></div>
+    <div class="plane-anim"></div>
+    <div class="map-stats">
+      <div><div class="map-stat-val" style="color:var(--sky)">8</div><div class="map-stat-lbl">In Flight</div></div>
+      <div><div class="map-stat-val" style="color:var(--gold)">12</div><div class="map-stat-lbl">Boarding</div></div>
+      <div><div class="map-stat-val" style="color:var(--emerald)">27</div><div class="map-stat-lbl">Scheduled</div></div>
+    </div>
+  </div>
+
+  <!-- RecentFlightsComponent + NotificationsComponent -->
+  <div class="dash-grid">
+    <!-- Recent Flights: GET /api/flights?date=today&limit=5 -->
+    <div class="table-card">
+      <div class="section-head">
+        <div class="section-title"><div class="section-dot"></div>Today's Flights</div>
+        <button class="btn btn-secondary btn-sm" (click)="goToFlights()">View All →</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Flight</th><th>Route</th><th>Departure</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="flights.length > 0; else noData">
+
+          <tr *ngFor="let f of flights" (click)="selectFlight(f)">
+            <td>{{ f.flightNumber }}</td>
+      
+            <td>
+              <div class="route-pair">
+                <div>
+                  <div class="apt-tag">{{ f.route.originAirport.airportCode }}</div>
+                  <div class="apt-city">{{ f.route.originAirport.city }}</div>
+                </div>
+                <div class="route-arrow">→</div>
+                <div>
+                  <div class="apt-tag">{{ f.route.destinationAirport.airportCode }}</div>
+                  <div class="apt-city">{{ f.route.destinationAirport.city }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+                <div class="time-val">{{ f.departureDateTime | date:'HH:mm' }}</div>
+              <div class="time-date">{{ f.departureDateTime | date:'MMM d' }}</div>
+            </td>
+            <td>
+                <span class="status" [ngClass]="getStatusClass(f.flightStatus)">
+                {{ f.flightStatus }}
+              </span>
+            </td>
+            
+          </tr>
+        </tbody>
+        <ng-template #noData>
+          <tr>
+            <td colspan="10" style="text-align:center; padding:20px; color:#888;">
+              No data found
+            </td>
+          </tr>
+        </ng-template>
+      </table>
+    </div>
+
+    <!-- Right column: Notifications + Weather -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <!-- NotificationsComponent: GET /api/notifications?unread=true&limit=5 -->
+      <div class="table-card">
+        <div class="section-head">
+          <div class="section-title"><div class="section-dot red"></div>Live Alerts</div>
+          <button class="btn btn-secondary btn-sm">Mark all read</button>
+        </div>
+        <div class="notif-list">
+          <div class="notif-item">
+            <div class="notif-circle nc-critical"></div>
+            <div><div class="notif-msg"><strong>AM 312</strong> delayed 85 min — thunderstorm at JFK</div><div class="notif-time">2 min ago</div><span class="notif-tag nt-weather">Weather</span></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-circle nc-warning"></div>
+            <div><div class="notif-msg">Gate change: <strong>AM 105</strong> moved C3 → C4</div><div class="notif-time">18 min ago</div><span class="notif-tag nt-gate">Gate Change</span></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-circle nc-info"></div>
+            <div><div class="notif-msg"><strong>AM 204</strong> now boarding rows 1–20</div><div class="notif-time">34 min ago</div><span class="notif-tag nt-board">Boarding</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WeatherAlertsComponent: GET /api/weather-alerts?active=true -->
+      <div class="table-card">
+        <div class="section-head">
+          <div class="section-title"><div class="section-dot sky"></div>Weather Alerts</div>
+        </div>
+        <div class="weather-strip">
+          <div class="weather-card"><div class="w-apt">JFK</div><div class="w-city">New York</div><div class="w-icon">⛈</div><div class="w-sev" style="color:var(--crimson)">SEVERE</div><div class="w-desc">Thunderstorm</div></div>
+          <div class="weather-card"><div class="w-apt">LHR</div><div class="w-city">London</div><div class="w-icon">🌫</div><div class="w-sev" style="color:var(--amber)">MEDIUM</div><div class="w-desc">Dense Fog</div></div>
+          <div class="weather-card"><div class="w-apt">SIN</div><div class="w-city">Singapore</div><div class="w-icon">🌦</div><div class="w-sev" style="color:var(--emerald)">LOW</div><div class="w-desc">Light Rain</div></div>
+        </div>
+      </div>
+
+      <!-- Chart: app-chart-card — GET /api/dashboard/flight-status-chart -->
+      <div class="chart-card">
+        <div class="chart-title">Flight Status Today</div>
+        <div class="chart-content">
+          <div class="bar-wrap"><div class="bar" style="height:80%;background:var(--sky);opacity:0.8"></div><div class="bar-label">Sched</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:25%;background:var(--gold);opacity:0.8"></div><div class="bar-label">Board</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:17%;background:var(--emerald);opacity:0.8"></div><div class="bar-label">Flight</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:55%;background:var(--emerald);opacity:0.6"></div><div class="bar-label">Land</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:13%;background:var(--amber);opacity:0.8"></div><div class="bar-label">Delay</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:4%;background:var(--crimson);opacity:0.8"></div><div class="bar-label">Cancel</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-footer></app-footer>
+
+</div>
+
+
+<app-flight-detail-drawer
+  *ngIf="selectedFlight"
+  [flight]="selectedFlight"
+  (close)="closeDrawer()">
+</app-flight-detail-drawer>
+
+<!-- Assign Crew Modal -->
+<app-assign-crew
+  *ngIf="isAssignCrewOpen"
+  (close)="closeAssignCrew()">
+</app-assign-crew>
+
+
+<!-- Gate Assignment Modal -->
+<app-gate-assignment
+  *ngIf="isGateAssignmentOpen"
+  (close)="closeGateAssignment()">
+</app-gate-assignment>
+
+
+<!-- Add Flight Modal -->
+<app-add-flights
+  *ngIf="isAddFlightOpen"
+  (close)="closeAddFlight()">
+</app-add-flights>
+
+
+
+
+<!-- MODULE: FlightManagementModule
+     Angular: modules/flight-management/flight-management.module.ts
+     Components: FlightListComponent, FlightDetailDrawerComponent
+                 UpdateStatusModalComponent, AssignCrewModalComponent
+                 AddNotificationModalComponent, AddDelayReasonModalComponent
+     Services:
+       FlightService:
+         GET  /api/flights?page=1&limit=20&status=&date=&route=
+         POST /api/flights  (Schedule new flight)
+         GET  /api/flights/{id}
+         PUT  /api/flights/{id}/status
+       FlightCrewService:
+         GET  /api/flights/{id}/crew
+         POST /api/flights/{id}/crew
+         DELETE /api/flights/{id}/crew/{crewId}
+       FlightStatusHistoryService:
+         GET  /api/flights/{id}/status-history
+       FlightNotificationService:
+         GET  /api/flights/{id}/notifications
+         POST /api/flights/{id}/notifications
+         PUT  /api/notifications/{id}/resolve
+       GateAssignmentService:
+         POST /api/flights/{id}/gate-assignment -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+

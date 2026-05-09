@@ -1,0 +1,44 @@
+
+<!-- ⑤ ADD DELAY REASON MODAL — FlightManagementModule
+     Service: POST /api/flights/{id}/delay-reasons (FlightDelayReason entity)
+     ================================================================ -->
+<div class="modal-overlay open">
+  <div class="modal modal-md">
+    <div class="modal-header">
+      <div class="modal-title">Log Delay Reason</div>
+      <app-button
+        [label]="'✕'"
+        size="md"
+        (click)="closeModal()">
+      </app-button>
+      <button class="modal-close" (click)="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:18px;font-family:'JetBrains Mono',monospace;">POST /api/flights/id/delay-reasons — FlightDelayReason entity</div>
+      <div class="form-group"><label>Flight</label><input class="form-control" value="AM 312 · JFK → SIN" readonly></div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Delay Type</label>
+          <select class="form-control"><option selected>Weather</option><option>Technical</option><option>Operational</option><option>AirTrafficControl</option><option>CrewIssue</option></select>
+        </div>
+        <div class="form-group"><label>Delay Minutes</label><input class="form-control" type="number" value="85" min="1"></div>
+      </div>
+      <div class="form-group"><label>Reason Description</label><textarea class="form-control" rows="3">Severe thunderstorm activity at JFK International, ground stop issued by FAA.</textarea></div>
+    </div>
+    <div class="modal-footer">
+        <app-button
+          [label]="'Cancel'"
+          variant="secondary"
+          size="lg"
+          (click)="closeModal()">
+        </app-button>
+        <app-button
+          [label]="'Log Delay'"
+          variant="danger"
+          size="lg"
+          (click)="closeModal()">
+        </app-button>
+      <!-- <button class="btn btn-secondary" (click)="closeModal()">Cancel</button> -->
+      <!-- <button class="btn btn-danger" (click)="closeModal()">Log Delay</button> -->
+    </div>
+  </div>
+</div>

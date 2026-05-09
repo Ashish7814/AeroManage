@@ -1,0 +1,27 @@
+<div class="pagination">
+
+  <div class="pagination-info">
+    {{ showingText }}
+  </div>
+
+  <div class="page-buttons">
+
+    <button class="page-btn" (click)="changePage(currentPage - 1)">
+      ‹
+    </button>
+
+    <button
+      class="page-btn"
+      *ngFor="let page of pages"
+      [class.active]="page === currentPage"
+      (click)="changePage(page)">
+      {{ page }}
+    </button>
+
+    <button class="page-btn" (click)="changePage(currentPage + 1)">
+      ›
+    </button>
+
+  </div>
+
+</div>

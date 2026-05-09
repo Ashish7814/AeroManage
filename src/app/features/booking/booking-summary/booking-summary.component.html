@@ -1,0 +1,51 @@
+<!-- Summary Panel -->
+            <div>
+                <div class="card summary-card">
+                    <div class="card-header">
+                        <div class="card-header-icon">📋</div>
+                        <div><h2>Booking Summary</h2></div>
+                    </div>
+                    <div class="card-body">
+                        <div id="summary-flights">
+                            <!-- <p style="color:var(--ink-3);font-size:13px;text-align:center;padding:16px 0">Select a flight to see your booking summary</p> -->
+                             <div class="summary-flight-box">
+                                <strong>
+                                {{ flight?.route?.originAirport?.airportCode }} →
+                                {{ flight?.route?.destinationAirport?.airportCode }}
+                                <!-- DEL  →
+                                BOM -->
+                                </strong>
+                                <div style="font-size:12px;color:gray">
+                                <!-- {{ flight?.flightNumber }} · 
+                                {{ passengers?.adult + passengers?.children }} pax · Economy -->
+                                <!-- AI 314 · 
+                                · 06:00–08:10 · 2 pax pax · Economy -->
+                                    {{ flight?.flightNumber }} · 
+                                    {{ flight?.departureDateTime | duration }}–
+                                    {{ flight?.arrivalDateTime | duration }} ·
+                                    {{ passengers?.adult + passengers?.children }} pax ·
+                                    Economy
+                                </div>
+                            </div>
+                            </div>
+                            
+                            <div id="summary-pricing">
+                            <div class="summary-row"><span class="label">Seats</span><span class="value" id="s-base"> <ng-container *ngFor="let p of passengers; let i = index">
+                            Pax {{ i + 1 }}: {{ p.seat || 'Not Selected' }}<br>
+                            </ng-container></span></div> 
+                            <div class="summary-row"><span class="label">Base Fare</span><span class="value" id="s-base">₹{{ baseFare }}</span></div>
+                            <div class="summary-row"><span class="label">Taxes & Fees</span><span class="value" id="s-tax">₹{{ taxes }}</span></div>
+                            <div class="summary-row"><span class="label">Service Fee</span><span class="value" id="s-fee">₹{{ serviceFee }}</span></div>
+                            <div class="summary-row"><span class="label">Extra Baggage (×1)</span><span class="value" id="s-base">₹{{ baseFare }}</span></div>
+                            <div class="summary-row discount-row" id="s-discount-row" style="display:none"><span class="label">Promo Discount</span><span class="value" id="s-discount">—</span></div>
+                            <div class="summary-row total"><span>Total</span><span class="value" id="s-total">₹{{ total }}</span></div>
+
+                            <div class="section-divider" style="margin:16px 0"><span>Promo Code</span></div>
+                            <div class="promo-row">
+                                <input type="text" class="form-control promo-input" placeholder="Enter promo code" id="promo-input">
+                                <button class="btn-promo" onclick="applyPromo()">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>

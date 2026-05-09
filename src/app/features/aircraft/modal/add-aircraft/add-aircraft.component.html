@@ -1,0 +1,275 @@
+<!-- <div class="modal-overlay open">
+  <div class="modal modal-md">
+    <div class="modal-header">
+      <div class="modal-title">Add Aircraft to Fleet</div>
+      <button class="drawer-close" onclick="closeModal('addAircraft')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">Registration Number</label>
+          <input class="form-control" placeholder="9V-SKC">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Aircraft Type</label>
+          <input class="form-control" placeholder="B777-300ER">
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-row">
+          <label class="form-label">Manufacturer</label>
+          <select class="form-control">
+            <option>Boeing</option>
+            <option>Airbus</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Model</label>
+          <input class="form-control" placeholder="777-300ER">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Year Manufactured</label>
+          <input class="form-control" placeholder="2022" type="number">
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-row">
+          <label class="form-label">Economy Seats</label>
+          <input class="form-control" placeholder="304" type="number">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Business Seats</label>
+          <input class="form-control" placeholder="64" type="number">
+        </div>
+         <div class="form-row">
+          <label class="form-label">First Class Seats</label>
+          <input class="form-control" placeholder="18" type="number">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-row">
+          <label class="form-label">Last Maintenance Date</label>
+          <input class="form-control" placeholder="2026-02-27T10:00" type="datetime-local">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Next Maintenance Date</label>
+          <input type="datetime-local" class="form-control" placeholder="2026-02-27T17:45">
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('addAircraftModal')">Cancel</button>
+      <button class="btn-save" onclick="closeModal('addAircraftModal')">Add to Fleet</button>
+    </div>
+  </div>
+</div> -->
+
+
+
+
+
+<!-- ⑩ ADD AIRCRAFT MODAL — AircraftFleetModule
+     Service: POST /api/aircraft (Aircraft entity)
+     ================================================================ -->
+<!-- <div class="modal-overlay" id="addAircraftModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title">Add Aircraft to Fleet</div>
+      <button class="modal-close" onclick="closeModal('addAircraftModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:18px;font-family:'JetBrains Mono',monospace;">POST /api/aircraft — Aircraft entity</div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Registration Number</label><input class="form-control" placeholder="9V-SKC"></div>
+        <div class="form-group"><label>Aircraft Type</label><input class="form-control" placeholder="B777-300ER"></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>Manufacturer</label><select class="form-control"><option>Boeing</option><option>Airbus</option></select></div>
+        <div class="form-group"><label>Model</label><input class="form-control" placeholder="777-300ER"></div>
+        <div class="form-group"><label>Year Manufactured</label><input class="form-control" type="number" placeholder="2023" min="1960" max="2030"></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>Economy Seats</label><input class="form-control" type="number" placeholder="304"></div>
+        <div class="form-group"><label>Business Seats</label><input class="form-control" type="number" placeholder="64"></div>
+        <div class="form-group"><label>First Class Seats</label><input class="form-control" type="number" placeholder="18"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Last Maintenance Date</label><input type="date" class="form-control"></div>
+        <div class="form-group"><label>Next Maintenance Date</label><input type="date" class="form-control"></div>
+      </div>
+      <div class="form-group"><label>Initial Status</label><select class="form-control"><option>Available</option><option>Maintenance</option><option>OutOfService</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('addAircraftModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('addAircraftModal')">Add to Fleet</button>
+    </div>
+  </div>
+</div> -->
+
+<!-- ⑪ EDIT AIRCRAFT MODAL — AircraftFleetModule
+     Service: PUT /api/aircraft/{id}
+     ================================================================ -->
+<!-- <div class="modal-overlay" id="editAircraftModal">
+  <div class="modal modal-md">
+    <div class="modal-header">
+      <div class="modal-title">Edit Aircraft</div>
+      <button class="modal-close" onclick="closeModal('editAircraftModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- <div style="font-size:11px;color:var(--text-muted);margin-bottom:18px;font-family:'JetBrains Mono',monospace;">PUT /api/aircraft/{id} — Aircraft entity</div> --
+      <div class="form-row-2">
+        <div class="form-group"><label>Registration</label><input class="form-control" value="9V-SKB" readonly></div>
+        <div class="form-group"><label>Aircraft Type</label><input class="form-control" value="B777-300ER"></div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group"><label>Economy Seats</label><input class="form-control" type="number" value="304"></div>
+        <div class="form-group"><label>Business Seats</label><input class="form-control" type="number" value="64"></div>
+        <div class="form-group"><label>First Class Seats</label><input class="form-control" type="number" value="18"></div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Last Maintenance</label><input type="date" class="form-control" value="2026-01-10"></div>
+        <div class="form-group"><label>Next Maintenance</label><input type="date" class="form-control" value="2026-03-15"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('editAircraftModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('editAircraftModal')">Save Changes</button>
+    </div>
+  </div>
+</div> -->
+
+<!-- ⑫ UPDATE AIRCRAFT STATUS MODAL — AircraftFleetModule
+     Service: PUT /api/aircraft/{id}/status
+     ================================================================ -->
+<!-- <div class="modal-overlay" id="updateAircraftStatusModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">Update Aircraft Status</div>
+      <button class="modal-close" onclick="closeModal('updateAircraftStatusModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- <div style="font-size:11px;color:var(--text-muted);margin-bottom:18px;font-family:'JetBrains Mono',monospace;">PUT /api/aircraft/{id}/status</div> --
+      <div class="form-group"><label>Aircraft</label><input class="form-control" value="9V-SKB — B777-300ER" readonly></div>
+      <div class="form-group"><label>New Status</label>
+        <select class="form-control"><option>Available</option><option>InFlight</option><option>Maintenance</option><option>OutOfService</option></select>
+      </div>
+      <div class="form-group"><label>Notes</label><input class="form-control" placeholder="Optional notes..."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('updateAircraftStatusModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('updateAircraftStatusModal')">Update</button>
+    </div>
+  </div>
+</div> -->
+
+
+
+
+
+<!-- ③ ASSIGN CREW MODAL — FlightManagementModule
+     Service: POST /api/flights/{id}/crew (FlightCrew entity)
+     ================================================================ -->
+<div class="modal-overlay open">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title">Add Aircraft to Fleet</div>
+      <app-button
+       [label]="'✕'"
+       variant="modal-close"
+       size="md"
+       (click)="closeModal()">
+      </app-button>
+      <!-- <button class="modal-close" (click)="closeModal()">✕</button> -->
+    </div>
+    <div class="modal-body">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:18px;font-family:'JetBrains Mono',monospace;">POST /api/aircraft — Aircraft entity</div>
+      <div class="form-row-2">
+        <div class="form-group"><label>Registration Number</label>
+          <input class="form-control" placeholder="9V-SKC">
+        </div>
+        <div class="form-group"><label>Aircraft Type</label>
+          <input class="form-control" placeholder="B777-300ER">
+        </div>
+      </div>
+      
+      <div class="form-row-3">
+        <div class="form-group">
+           <label class="form-label">Manufacturer</label>
+           <select class="form-control">
+            <option>Boeing</option>
+            <option>Airbus</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Model</label>
+          <input class="form-control" placeholder="777-300ER">
+        </div>
+         <div class="form-group">
+          <label class="form-label">Year Manufactured</label>
+          <input class="form-control" placeholder="2022" type="number">
+        </div>
+      </div>
+
+      <div class="form-row-3">
+        <div class="form-group">
+           <label class="form-label">Economy Seats</label>
+          <input class="form-control" placeholder="304" type="number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Business Seats</label>
+          <input class="form-control" placeholder="64" type="number">
+        </div>
+         <div class="form-group">
+          <label class="form-label">First Class Seats</label>
+          <input class="form-control" placeholder="18" type="number">
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Last Maintenance Date</label>
+          <input class="form-control" placeholder="mm/dd/yyyy" type="datetime">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Next Maintenance Date</label>
+          <input type="datetime" class="form-control" placeholder="mm/dd/yyyy">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Initial Status</label>
+          <select class="form-control">
+            <option>Available</option>
+            <option>Inflight</option>
+            <option>Maintenance</option>
+            <option>Out of Service</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- <div class="form-group"><label>Assignment Date/Time</label><input type="datetime-local" class="form-control" value="2026-02-26T08:00"></div>
+      <div style="background:rgba(201,162,39,0.06);border:1px solid rgba(201,162,39,0.15);border-radius:8px;padding:14px;margin-top:4px">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;font-weight:700">Currently Assigned</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div class="crew-av" style="width:30px;height:30px;font-size:11px">CW</div><div><div style="font-size:13px;color:var(--text-primary)">Capt. Williams</div><div style="font-size:11px;color:var(--gold)">Pilot</div></div><button class="btn btn-danger btn-sm" style="margin-left:auto">Remove</button></div>
+        <div style="display:flex;align-items:center;gap:10px"><div class="crew-av" style="width:30px;height:30px;font-size:11px">SL</div><div><div style="font-size:13px;color:var(--text-primary)">F/O Sarah Lin</div><div style="font-size:11px;color:var(--gold)">Co-Pilot</div></div><button class="btn btn-danger btn-sm" style="margin-left:auto">Remove</button></div>
+      </div> -->
+    </div>
+    <div class="modal-footer">
+      <app-button
+       [label]="'Cancel'"
+       variant="secondary"
+       size="lg"
+       (click)="closeModal()">
+      </app-button>
+      <app-button
+       [label]="'Assign Crew'"
+       variant="warning"
+       size="lg"
+       (click)="closeModal()">
+      </app-button>
+      <!-- <button class="btn btn-secondary" (click)="closeModal()">Cancel</button> -->
+      <!-- <button class="btn btn-primary" (click)="closeModal()">Assign Crew</button> -->
+    </div>
+  </div>
+</div>

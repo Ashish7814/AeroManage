@@ -1,0 +1,53 @@
+<app-loader *ngIf="loading"></app-loader>
+
+<app-form-card
+  icon="✈"
+  title="Welcome Back"
+  subtitle="Sign in to manage your flight bookings">
+
+  <div class="alert alert-danger" *ngIf="errorMessage">⚠ {{ errorMessage }}</div>
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+     <div>
+      <app-input-field
+        label="Email Address"
+        type="email"
+        placeholder="john.doe@example.com"
+        [model]="getControl('email')">
+      </app-input-field>
+      <span class="error-msg"
+        *ngIf="getControl('email').invalid && (getControl('email').dirty || getControl('email').touched)">
+        {{ getControl('email').hasError('required') ? 'Email is required' : 'Invalid email format' }}
+      </span>
+     </div>
+
+     <div>
+      <app-password-field
+        label="Password"
+        [control]="getControl('password')">
+      </app-password-field>
+      <span class="error-msg"
+        *ngIf="getControl('password').invalid && (getControl('password').dirty || getControl('password').touched)">
+        {{ getControl('password').hasError('required') ? 'Password is required' : 'Invalid password format' }}
+      </span>
+     </div>
+
+    <div class="forgot-link">
+      <a [routerLink]="['/auth/forgot-password']">Forgot your password?</a>
+    </div>
+
+    <app-button
+        [type]="'submit'"
+        [label]="loading ? '⏳ Signing in...' : 'Sign In'"
+        variant="primary"
+        [disabled]="loading">
+    </app-button>
+
+    <p class="auth-footer">
+      Don't have an account? <a [routerLink]="['/auth/signup']">Create one here</a>
+    </p>
+
+  </form>
+
+</app-form-card>

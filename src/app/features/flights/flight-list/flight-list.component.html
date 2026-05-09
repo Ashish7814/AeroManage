@@ -1,0 +1,589 @@
+<!-- <!-- <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="flightDrawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-flight-num" id="drawerFlightNum">AM 204</div>
+      <div id="drawerStatusBadge" style="margin-top:6px"><span class="status status-inflight">In Flight</span></div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-tabs">
+    <div class="drawer-tab active" onclick="switchDrawerTab('overview', this)">Overview</div>
+    <div class="drawer-tab" onclick="switchDrawerTab('crew', this)">Crew</div>
+    <div class="drawer-tab" onclick="switchDrawerTab('history', this)">History</div>
+    <div class="drawer-tab" onclick="switchDrawerTab('notifications', this)">Alerts</div>
+  </div>
+  <div class="drawer-body" id="drawerBody"> -->
+    <!-- Filled by JS --
+  </div>
+</div> -->
+
+
+
+<!-- ============================================================
+     AeroManage — FlightManagementModule
+     File: components/flight-list/flight-list.component.html
+     ============================================================ -->
+
+<!-- API Reference Banner --
+<div class="api-ref">
+  <span class="api-method api-get">GET</span> <span>/api/flights</span> ·
+  <span class="api-method api-post">POST</span> <span>/api/flights</span> ·
+  <span class="api-method api-put">PUT</span> <span>/api/flights/{{'{'}}id{{'}'}}/status</span>
+</div>
+
+<!-- Top Bar: Tabs + Actions --
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+  <div class="page-tabs">
+    <div
+      *ngFor="let tab of ['All Flights','Today','Delayed / Alerts','Completed']"
+      class="ptab"
+      [class.active]="activeTab === tab"
+      (click)="selectTab(tab)"
+    >{{ tab }}</div>
+  </div>
+  <div class="inline-gap">
+    <button class="btn btn-secondary" (click)="showModal('assignCrew')">👤 Assign Crew</button>
+    <button class="btn btn-secondary" (click)="showModal('gate')">🚪 Gate Assignment</button>
+    <button class="btn btn-primary"   (click)="showModal('scheduleFlight')">＋ Schedule Flight</button>
+  </div>
+</div>
+
+<!-- Table Card --
+<div class="table-card">
+
+  <!-- Filters --
+  <div class="filter-row">
+    <input
+      class="filter-input"
+      placeholder="🔍  Flight number, route, registration..."
+      [formControl]="searchCtrl"
+    >
+    <select class="filter-select" (change)="onStatusChange($any($event.target).value)">
+       <!-- <select class="filter-select"><option>All Statuses</option><option>Scheduled</option><option>Boarding</option><option>In Flight</option><option>Departed</option><option>Landed</option><option>Delayed</option><option>Cancelled</option></select>
+      <select class="filter-select"><option>All Routes</option><option>SIN → DXB</option><option>DXB → LHR</option><option>JFK → SIN</option><option>BOM → DXB</option></select>
+      <input type="date" class="filter-select" value="2026-02-26" style="min-width:150px"> --
+     
+      <option value="">All Statuses</option>
+      <option *ngFor="let s of statuses.slice(1)" [value]="s">{{ statusLabel(s) }}</option>
+    </select>
+    <!-- <select class="filter-select" (change)="onRouteChange($any($event.target).value)">
+      <option value="">All Routes</option>
+      <option value="SIN-DXB">SIN → DXB</option>
+      <option value="DXB-LHR">DXB → LHR</option>
+      <option value="JFK-SIN">JFK → SIN</option>
+      <option value="BOM-DXB">BOM → DXB</option>
+      <option value="LHR-JFK">LHR → JFK</option>
+    </select> --
+    <select class="filter-select">
+      <option value="">All Routes</option>
+      <option value="SIN-DXB">SIN → DXB</option>
+      <option value="DXB-LHR">DXB → LHR</option>
+      <option value="JFK-SIN">JFK → SIN</option>
+      <option value="BOM-DXB">BOM → DXB</option>
+      <option value="LHR-JFK">LHR → JFK</option>
+    </select>
+    <input
+      type="date"
+      class="filter-select"
+      [value]="dateFilter"
+      (change)="onDateChange($any($event.target).value)"
+      style="min-width:150px"
+    >
+    <button class="btn btn-secondary btn-sm">⬇ Export CSV</button>
+  </div>
+
+  <!-- Loading State --
+  <div style="padding:40px;text-align:center;color:var(--text-muted)">
+    <div class="spinner"></div>
+    <div style="margin-top:12px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase">Loading flights...</div>
+  </div>
+
+  <!-- Error State --
+  <div style="padding:28px 20px;color:var(--crimson);font-size:13px">
+    ⚠ {{ error }}
+    
+    <button class="btn btn-secondary btn-sm" style="margin-left:12px" (click)="load()">Retry</button>
+
+  </div>
+
+  <!-- Table --
+  <table>
+    <thead>
+      <tr>
+        <th>Flight #</th>
+        <th>Route</th>
+        <th>Aircraft</th>
+        <th>Departure</th>
+        <th>Arrival</th>
+        <th>Dep. Gate</th>
+        <th>Status</th>
+        <th>Seats (E/B/F)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+  *ngFor="let f of flights; trackBy: trackByFlight"
+  (click)="openDrawer(f.id)"
+>
+      <tr>
+        <!-- Flight Number --
+        <td><div class="flight-num">{{ f.flightNumber }}</div></td>
+    
+
+        <!-- Route --
+        <td>
+          <div class="route-pair">
+  <div>
+    <div class="apt-tag">{{ f.originCode }}</div>
+    <div class="apt-city">{{ f.originCity }}</div>
+  </div>
+
+  <div class="route-arrow">→</div>
+
+  <div>
+    <div class="apt-tag">{{ f.destinationCode }}</div>
+    <div class="apt-city">{{ f.destinationCity }}</div>
+  </div>
+</div>
+        </td>
+
+        <!-- Aircraft --
+        <td>
+          <div class="reg-num">{{ f.aircraft.registration }}</div>
+          <div class="ac-type">{{ f.aircraftType }}</div>
+
+        </td>
+
+        <!-- Departure --
+        <td>
+          <div class="time-val" [style.color]="f.status === 'Delayed' ? 'var(--amber)' : ''">
+            {{ f.departureDateTime | date:'HH:mm' }}
+          </div>
+          <div class="time-val">
+  {{ f.departureDateTime | date:'HH:mm' }}
+</div>
+<div class="time-date">
+  {{ f.departureDateTime | date:'MMM d' }}
+</div>
+           >
+        </td>
+
+        <!-- Arrival --
+        <td>
+          <div class="time-val">
+  {{ f.arrivalDateTime | date:'HH:mm' }}
+</div>
+<div class="time-date">
+  {{ f.arrivalDateTime | date:'MMM d' }}
+</div>
+        </td>
+
+        <!-- Gate --
+        <td>
+          <div class="gate-val" [style.color]="f.status === 'Delayed' ? 'var(--amber)' : ''">
+            {{ f.departureGate }}
+          </div>
+        </td>
+
+        <!-- Status --
+        <td>
+          <span class="status" [ngClass]="statusClass(f.status)">{{ statusLabel(f.status) }}</span>
+        </td>
+
+        <!-- Seats --
+        <td>
+          <div style="font-size:11px;color:var(--text-muted)">
+           {{ f.availableSeats }} / {{ f.totalSeats }}
+          </div>
+        </td>
+
+        <!-- Actions --
+        <td>
+          <div class="inline-gap" (click)="$event.stopPropagation()">
+             <div class="inline-gap">
+              <ng-container [ngSwitch]="f.status">
+              <!-- Delayed flight actions --
+              <ng-container *ngSwitchCase="'Delayed'">
+                <button class="btn btn-secondary btn-sm" (click)="showModal('addDelay', f.id)">Delay</button>
+                <button class="btn btn-danger btn-sm"    (click)="showModal('cancel', f.id)">Cancel</button>
+               
+              </ng-container>
+              <!-- Default actions --
+              <ng-container *ngSwitchDefault>
+                <button class="btn btn-secondary btn-sm" (click)="showModal('updateStatus', f.id)">Status</button>
+                <button class="btn btn-secondary btn-sm" (click)="showModal('assignCrew', f.id)">Crew</button>
+ 
+              </ng-container>
+            </ng-container>
+          </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- Empty State -->
+      <!-- <tr *ngIf="flights.length === 0">
+        
+        <td colspan="9" style="padding:36px;text-align:center;color:var(--text-muted)">
+          No flights found matching your filters.
+        </td>
+      </tr> --
+      <tr *ngIf="flights.length === 0">
+  <td colspan="9" style="padding:36px;text-align:center;color:var(--text-muted)">
+    No flights found matching your filters.
+  </td>
+</tr>
+    </tbody>
+  </table>
+
+  <!-- Pagination --
+  <div class="pagination" *ngIf="!loading && total > 0">
+    <div>Showing {{ flights.length }} of {{ total }} flights</div>
+    <div class="page-buttons">
+      <button class="page-btn" (click)="goToPage(page - 1)" [disabled]="page === 1">‹</button>
+
+      <button
+        *ngFor="let p of pageNumbers"
+        class="page-btn"
+        [class.active]="p === page"
+        (click)="goToPage(p)"
+      >{{ p }}</button>
+  
+    </div>
+  </div>
+</div>
+
+<!-- ── Flight Detail Drawer ── -->
+<!-- <app-flight-detail-drawer
+  *ngIf="drawerOpen"
+  [flightId]="selectedFlightId!"
+  [isOpen]="drawerOpen"
+  (close)="closeDrawer()"
+  (statusUpdated)="onDrawerStatusUpdated()"
+  (showModal)="showModal($event.modal, $event.flightId)"
+></app-flight-detail-drawer>
+
+<!-- Drawer Backdrop --
+<div
+  class="drawer-overlay"
+  *ngIf="drawerOpen"
+  (click)="closeDrawer()"
+></div>
+
+<!-- ── Modals ── --
+<app-update-flight-status
+  *ngIf="activeModal === 'updateStatus'"
+  [flightId]="modalFlightId!"
+  (close)="closeModal()"
+  (success)="onModalSuccess()"
+></app-update-flight-status>
+
+<app-assign-crew
+  *ngIf="activeModal === 'assignCrew'"
+  [flightId]="modalFlightId"
+  (close)="closeModal()"
+  (success)="onModalSuccess()"
+></app-assign-crew>
+
+<app-gate-assignment
+  *ngIf="activeModal === 'gate'"
+  [flightId]="modalFlightId"
+  (close)="closeModal()"
+  (success)="onModalSuccess()"
+></app-gate-assignment>
+
+<app-add-notification
+  *ngIf="activeModal === 'addNotif'"
+  [flightId]="modalFlightId!"
+  (close)="closeModal()"
+  (success)="onModalSuccess()"
+></app-add-notification>
+
+<app-add-delay-reason
+  *ngIf="activeModal === 'addDelay'"
+  [flightId]="modalFlightId!"
+  (close)="closeModal()"
+  (success)="onModalSuccess()"
+></app-add-delay-reason>
+
+<app-schedule-flight-modal
+  *ngIf="activeModal === 'scheduleFlight'"
+  (close)="closeModal()"
+  (success)="onModalSuccess()"
+></app-schedule-flight-modal>
+
+
+
+
+<!-- ============================================================
+     AeroManage — FlightManagementModule
+     File: components/flight-list/flight-list.component.html
+     ============================================================ --
+
+<!-- API Reference Banner --
+<div class="api-ref">
+  <span class="api-method api-get">GET</span> <span>/api/flights</span> ·
+  <span class="api-method api-post">POST</span> <span>/api/flights</span> ·
+  <span class="api-method api-put">PUT</span>
+  <span>/api/flights/{{'{'}}id{{'}'}}/status</span>
+</div>
+
+<!-- Top Bar --
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+  <div class="page-tabs">
+    <div
+      *ngFor="let tab of ['All Flights','Today','Delayed / Alerts','Completed']"
+      class="ptab"
+      [class.active]="activeTab === tab"
+      (click)="selectTab(tab)"
+    >{{ tab }}</div>
+  </div>
+
+  <div class="inline-gap">
+    <button class="btn btn-secondary" (click)="showModal('assignCrew')">👤 Assign Crew</button>
+    <button class="btn btn-secondary" (click)="showModal('gate')">🚪 Gate Assignment</button>
+    <button class="btn btn-primary"   (click)="showModal('scheduleFlight')">＋ Schedule Flight</button>
+  </div>
+</div>
+
+<!-- Table Card --
+<div class="table-card">
+
+  <!-- Filters --
+  <div class="filter-row">
+    <input
+      class="filter-input"
+      placeholder="🔍  Flight number, route, registration..."
+      [formControl]="searchCtrl"
+    >
+
+    <select class="filter-select" (change)="onStatusChange($any($event.target).value)">
+      <option value="">All Statuses</option>
+      <option *ngFor="let s of statuses.slice(1)" [value]="s">
+        {{ statusLabel(s) }}
+      </option>
+    </select>
+
+    <select class="filter-select">
+      <option value="">All Routes</option>
+      <option value="SIN-DXB">SIN → DXB</option>
+      <option value="DXB-LHR">DXB → LHR</option>
+      <option value="JFK-SIN">JFK → SIN</option>
+      <option value="BOM-DXB">BOM → DXB</option>
+      <option value="LHR-JFK">LHR → JFK</option>
+    </select>
+
+    <input
+      type="date"
+      class="filter-select"
+      [value]="dateFilter"
+      (change)="onDateChange($any($event.target).value)"
+      style="min-width:150px"
+    >
+
+    <button class="btn btn-secondary btn-sm">⬇ Export CSV</button>
+  </div>
+
+  <!-- Loading --
+  <div *ngIf="loading" style="padding:40px;text-align:center;color:var(--text-muted)">
+    <div class="spinner"></div>
+    <div style="margin-top:12px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase">
+      Loading flights...
+    </div>
+  </div>
+
+  <!-- Error --
+  <div *ngIf="error" style="padding:28px 20px;color:var(--crimson);font-size:13px">
+    ⚠ {{ error }}
+    <button class="btn btn-secondary btn-sm" style="margin-left:12px" (click)="load()">
+      Retry
+    </button>
+  </div>
+
+  <!-- Table --
+  <table *ngIf="!loading && !error">
+    <thead>
+      <tr>
+        <th>Flight #</th>
+        <th>Route</th>
+        <th>Aircraft</th>
+        <th>Departure</th>
+        <th>Arrival</th>
+        <th>Dep. Gate</th>
+        <th>Status</th>
+        <th>Seats (E/B/F)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <!-- Flight Row --
+      <tr
+        *ngFor="let f of flights; trackBy: trackByFlight"
+        (click)="openDrawer(f.id)"
+      >
+
+        <!-- Flight Number --
+        <td>
+          <div class="flight-num">{{ f.flightNumber }}</div>
+        </td>
+
+        <!-- Route --
+        <td>
+          <div class="route-pair">
+            <div>
+              <div class="apt-tag">{{ f.originCode }}</div>
+              <div class="apt-city">{{ f.originCity }}</div>
+            </div>
+
+            <div class="route-arrow">→</div>
+
+            <div>
+              <div class="apt-tag">{{ f.destinationCode }}</div>
+              <div class="apt-city">{{ f.destinationCity }}</div>
+            </div>
+          </div>
+        </td>
+
+        <!-- Aircraft --
+        <td>
+          <div class="reg-num">{{ f.aircraftId }}</div>
+          <div class="ac-type">{{ f.aircraftType }}</div>
+        </td>
+
+        <!-- Departure --
+        <td>
+          <div
+            class="time-val"
+            [style.color]="f.status === 'Delayed' ? 'var(--amber)' : ''"
+          >
+            {{ f.departureDateTime | date:'HH:mm' }}
+          </div>
+
+          <div class="time-date">
+            {{ f.departureDateTime | date:'MMM d' }}
+          </div>
+        </td>
+
+        <!-- Arrival --
+        <td>
+          <div class="time-val">
+            {{ f.arrivalDateTime | date:'HH:mm' }}
+          </div>
+
+          <div class="time-date">
+            {{ f.arrivalDateTime | date:'MMM d' }}
+          </div>
+        </td>
+
+        <!-- Gate --
+        <td>
+          <div
+            class="gate-val"
+            [style.color]="f.status === 'Delayed' ? 'var(--amber)' : ''"
+          >
+            {{ f.departureGate }}
+          </div>
+        </td>
+
+        <!-- Status --
+        <td>
+          <span
+            class="status"
+            [ngClass]="statusClass(f.status)"
+          >
+            {{ statusLabel(f.status) }}
+          </span>
+        </td>
+
+        <!-- Seats --
+        <td>
+          <div style="font-size:11px;color:var(--text-muted)">
+            {{ f.availableSeats }} / {{ f.totalSeats }}
+          </div>
+        </td>
+
+        <!-- Actions --
+        <td>
+          <div class="inline-gap" (click)="$event.stopPropagation()">
+
+            <ng-container [ngSwitch]="f.status">
+
+              <!-- Delayed --
+              <ng-container *ngSwitchCase="'Delayed'">
+                <button
+                  class="btn btn-secondary btn-sm"
+                  (click)="showModal('addDelay', f.id)"
+                >
+                  Delay
+                </button>
+
+                <button
+                  class="btn btn-danger btn-sm"
+                  (click)="showModal('cancel', f.id)"
+                >
+                  Cancel
+                </button>
+              </ng-container>
+
+              <!-- Default --
+              <ng-container *ngSwitchDefault>
+                <button
+                  class="btn btn-secondary btn-sm"
+                  (click)="showModal('updateStatus', f.id)"
+                >
+                  Status
+                </button>
+
+                <button
+                  class="btn btn-secondary btn-sm"
+                  (click)="showModal('assignCrew', f.id)"
+                >
+                  Crew
+                </button>
+              </ng-container>
+
+            </ng-container>
+
+          </div>
+        </td>
+
+      </tr>
+
+      <!-- Empty State --
+      <tr *ngIf="flights.length === 0">
+        <td colspan="9" style="padding:36px;text-align:center;color:var(--text-muted)">
+          No flights found matching your filters.
+        </td>
+      </tr>
+
+    </tbody>
+  </table>
+
+  <!-- Pagination --
+  <div class="pagination" *ngIf="!loading && total > 0">
+    <div>Showing {{ flights.length }} of {{ total }} flights</div>
+
+    <div class="page-buttons">
+      <button
+        class="page-btn"
+        (click)="goToPage(page - 1)"
+        [disabled]="page === 1"
+      >
+        ‹
+      </button>
+
+      <button
+        *ngFor="let p of pageNumbers"
+        class="page-btn"
+        [class.active]="p === page"
+        (click)="goToPage(p)"
+      >
+        {{ p }}
+      </button>
+    </div>
+  </div>
+
+</div> -->

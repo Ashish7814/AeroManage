@@ -1,0 +1,275 @@
+<!-- ══════════════════════════════════ STEP 3: SEATS & EXTRAS ══════════════════════════════════ -->
+<div class="main">
+  <div class="container">
+
+    <div class="top-bar">
+        <h2 id="page-title">Passenger Details</h2>
+        <!-- <button class="btn btn-secondary" onclick="showMyBookings()">📋 My Bookings</button>
+        <button class="btn btn-secondary" onclick="showManage()">✏️ Manage Booking</button> -->
+    </div>
+
+
+    <div id="step-3" class="fade-in">
+      <div class="grid-2"  [class.with-summary]="showSummary">
+      <div>
+        <!-- Seat Selection -->
+        <div class="card" style="margin-bottom:24px">
+          <div class="card-header">
+            <div class="card-header-icon">💺</div>
+            <div>
+              <h2>Seat Selection</h2>
+              <p>API: GET /api/seats/flight/id/available · POST /api/seats/bookingId/seat-selection</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="tab-bar">
+              <div class="tab-item"
+                  *ngFor="let p of passengers; let i = index"
+                  [class.active]="currentPaxSeat === i"
+                  (click)="switchPaxSeat(i)">
+                Passenger {{ i + 1 }}
+              </div>
+              <!-- <p class="error"
+                *ngIf="!validateSeats()">
+                Please select seat for all passengers
+              </p> -->
+              <!-- <div class="tab-item" 
+                  [class.active]="currentPaxSeat === 0"
+                  (click)="switchPaxSeat(0)">
+                Passenger 1
+              </div>
+
+              <div class="tab-item" 
+                  [class.active]="currentPaxSeat === 1"
+                  (click)="switchPaxSeat(1)">
+                Passenger 2
+              </div> -->
+            </div>
+            <div class="seat-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:#e3e8f4"></div> Available</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#1a6dff"></div> Selected</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#4a5068"></div> Occupied</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#f0e8ff"></div> First Class</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#fff0e8"></div> Business</div>
+            </div>
+            <!-- Aircraft nose -->
+            <div style="text-align:center;font-size:36px;margin-bottom:8px;color:#4a5068">✈</div>
+            <div class="seat-grid" id="seat-map">
+               <ng-container *ngFor="let row of SEAT_ROWS">
+
+        <div class="seat-row-label">{{ row }}</div>
+
+        <!-- LEFT SIDE -->
+        <ng-container *ngFor="let col of LEFT_COLS">
+          <div
+            class="seat-cell"
+            [ngClass]="getSeatClass(row + col, row)"
+            (click)="selectSeat(row + col)">
+            {{ isOccupied(row + col) ? '×' : (row + col) }}
+          </div>
+        </ng-container>
+
+        <div class="aisle-gap"></div>
+
+        <!-- RIGHT SIDE -->
+        <ng-container *ngFor="let col of RIGHT_COLS">
+          <div
+            class="seat-cell"
+            [ngClass]="getSeatClass(row + col, row)"
+            (click)="selectSeat(row + col)">
+            {{ isOccupied(row + col) ? '×' : (row + col) }}
+          </div>
+        </ng-container>
+
+      </ng-container>
+            </div>
+            <p style="text-align:center;font-size:12px;color:#4a5068;margin-top:12px" id="seat-selection-status">Select a seat for {{ passengers[currentPaxSeat] }}</p>
+          </div>
+        </div>
+
+        <!-- Add-ons -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon">🎁</div>
+            <div>
+              <h2>Add-ons & Extras</h2>
+              <p>API: POST /api/bookings/id/addons · POST /api/bookings/id/meal-preference</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="section-divider"><span>Baggage</span></div>
+            <div style="border:1.5px solid  #e3e8f4;border-radius: 10px;padding:16px;margin-bottom:16px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <div>
+                  <div class="addon-name">🧳 Extra Baggage</div>
+                  <div class="addon-desc">23kg per additional bag · <strong>$35 / bag</strong></div>
+                </div>
+                <div class="baggage-control">
+                  <button class="qty-btn" (click)="changeBaggage(-1)">−</button>
+                  <span class="qty-val" id="baggage-qty">{{ baggageQty }}</span>
+                  <button class="qty-btn" (click)="changeBaggage(1)">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-divider"><span>Services</span></div>
+            <div class="addon-grid">
+              <label class="addon-card"
+       [class.active]="addons['insurance']">
+                 <input type="checkbox" (change)="toggleAddon('insurance',20, $event.target.checked)">
+                <div class="addon-icon">🛡️</div>
+                <div class="addon-name">Travel Insurance</div>
+                <div class="addon-price">+ $20.00</div>
+                <div class="addon-desc">Covers cancellation, medical, baggage loss</div>
+              </label>
+              <label class="addon-card" [class.active]="addons['priority']">
+                <input type="checkbox" (change)="toggleAddon('priority',12, $event.target.checked)">
+                <div class="addon-icon">⚡</div>
+                <div class="addon-name">Priority Boarding</div>
+                <div class="addon-price">+ $12.00</div>
+                <div class="addon-desc">Board before general passengers</div>
+              </label>
+              <label class="addon-card" [class.active]="addons['lounge']">
+                <input type="checkbox" (change)="toggleAddon('lounge', 45, $event.target.checked)">
+                <div class="addon-icon">🛋️</div>
+                <div class="addon-name">Lounge Access</div>
+                <div class="addon-price">+ $45.00</div>
+                <div class="addon-desc">Access to premium airport lounge</div>
+              </label>
+              <label class="addon-card" [class.active]="addons['meal'] !== undefined">
+                 <input type="checkbox" (change)="toggleAddon('meal',0, $event.target.checked)">
+                <div class="addon-icon">🍽️</div>
+                <div class="addon-name">Special Meal</div>
+                <div class="addon-price">Complimentary</div>
+                <div class="addon-desc">Vegetarian, vegan, Jain, halal options</div>
+              </label>
+            </div>
+
+            <div id="meal-options" *ngIf="addons['meal'] !== undefined" style="margin-top:16px">
+              <div class="form-group">
+                <label>Meal Preference</label>
+                <select class="form-control">
+                  <option>Vegetarian</option>
+                  <option>Vegan</option>
+                  <option>Jain</option>
+                  <option>Halal</option>
+                  <option>Gluten Free</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-secondary" (click)="goToStep(2)">← Back</button>
+              <button class="btn btn-primary" (click)="goToStep(4)">Continue to Payment →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="summary-card"  *ngIf="showSummary">
+        <app-booking-summary></app-booking-summary>
+      </div>
+      <!-- <div>
+        <div class="card summary-card">
+          <div class="card-header">
+            <div class="card-header-icon">📋</div>
+            <div><h2>Booking Summary</h2></div>
+          </div>
+          <div class="card-body" id="step3-summary"></div>
+        </div>
+      </div> -->
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ STEP 4: PAYMENT ══════════════════════════════════ -->
+  <div id="step-4" style="display:none" class="fade-in">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon">💳</div>
+            <div>
+              <h2>Secure Payment</h2>
+              <p>API: POST /api/payments/paymentIntent · POST /api/payments/confirm</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="alert alert-info">🔒 Your payment is secured with Stripe. We never store your card details.</div>
+
+            <div class="section-divider"><span>Payment Method</span></div>
+            <div class="payment-methods">
+              <div class="pay-method active" onclick="selectPayment('card',this)">
+                <span class="pay-method-icon">💳</span> Credit / Debit Card
+              </div>
+              <div class="pay-method" onclick="selectPayment('upi',this)">
+                <span class="pay-method-icon">📱</span> UPI
+              </div>
+              <div class="pay-method" onclick="selectPayment('netbanking',this)">
+                <span class="pay-method-icon">🏦</span> Net Banking
+              </div>
+              <div class="pay-method" onclick="selectPayment('wallet',this)">
+                <span class="pay-method-icon">👛</span> Wallet
+              </div>
+            </div>
+
+            <!-- Card form -->
+            <div id="card-form">
+              <div class="section-divider"><span>Card Details</span></div>
+              <div class="form-group" style="margin-bottom:14px">
+                <label>Cardholder Name</label>
+                <input type="text" class="form-control" placeholder="Name as on card" value="Rahul Sharma">
+              </div>
+              <div class="form-group" style="margin-bottom:14px">
+                <label>Card Number</label>
+                <input type="text" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)" value="4242 4242 4242 4242">
+              </div>
+              <div class="card-input-grid" style="margin-bottom:14px">
+                <div class="form-group">
+                  <label>Expiry Date</label>
+                  <input type="text" class="form-control" placeholder="MM/YY" maxlength="5" value="12/28">
+                </div>
+                <div class="form-group">
+                  <label>CVV</label>
+                  <input type="text" class="form-control" placeholder="123" maxlength="4" value="••••">
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+                <input type="checkbox"> Save card for future bookings
+              </label>
+            </div>
+
+            <!-- UPI form -->
+            <div id="upi-form" style="display:none">
+              <div class="section-divider"><span>UPI Details</span></div>
+              <div class="form-group">
+                <label>UPI ID</label>
+                <input type="text" class="form-control" placeholder="yourname@upi">
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-secondary" onclick="goToStep(3)">← Back</button>
+              <button class="btn btn-primary btn-lg" onclick="processPayment()" id="pay-btn">
+                🔒 Pay <span id="pay-amount">$0.00</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card summary-card">
+          <div class="card-header">
+            <div class="card-header-icon">📋</div>
+            <div><h2>Order Summary</h2></div>
+          </div>
+          <div class="card-body" id="step4-summary"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div>
+</div>  
+
+

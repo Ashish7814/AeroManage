@@ -1,0 +1,118 @@
+<app-loader *ngIf="loading"></app-loader>
+
+<app-form-card
+  icon="✈"
+  title="Create Account"
+  subtitle="Join us and start booking your flights">
+
+  <div class="alert alert-success" *ngIf="successMessage">✅ {{ successMessage }}</div>
+  <div class="alert alert-danger"  *ngIf="errorMessage">⚠ {{ errorMessage }}</div>
+
+  <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+    <div class="form-row">
+      <div>
+        <app-input-field
+          label="First Name *"
+          type="text"
+          placeholder="John"
+          [model]="getControl('firstName')">
+        </app-input-field>
+        <span class="error-msg"
+          *ngIf="getControl('firstName').invalid && (getControl('firstName').dirty || getControl('firstName').touched)">
+          {{ getControl('firstName').hasError('required') ? 'First name is required' : 'Max 100 characters' }}
+        </span>
+      </div>
+
+      <div>
+       <app-input-field
+          label="Last Name *"
+          type="text"
+          placeholder="Doe"
+          [model]="getControl('lastName')">
+        </app-input-field>
+        <span class="error-msg"
+          *ngIf="getControl('lastName').invalid && (getControl('lastName').dirty || getControl('lastName').touched)">
+          {{ getControl('lastName').hasError('required') ? 'Last name is required' : 'Max 100 characters' }}
+        </span>
+      </div>
+    </div>
+
+
+    <app-input-field
+      label="Email Address *"
+      type="email"
+      placeholder="john.doe@example.com"
+      [model]="getControl('email')">
+    </app-input-field>
+    <span class="error-msg"
+      *ngIf="getControl('email').invalid && (getControl('email').dirty || getControl('email').touched)">
+      {{ getControl('email').hasError('required') ? 'Email is required' : 'Invalid email format' }}
+    </span>
+
+    <div>
+      <app-password-field
+        label="Password *"
+        [control]="getControl('password')">
+      </app-password-field>
+      <span class="error-msg"
+        *ngIf="getControl('password').invalid && (getControl('password').dirty || getControl('password').touched)">
+        {{ getControl('password').hasError('required') ? 'Password is required' : 'Invalid password format' }}
+      </span>
+    </div>
+    
+    <div class="form-row">
+      <div>
+         <app-input-field
+          label="Phone Number"
+          type="tel"
+          placeholder="+1 234 567 8900"
+          [model]="getControl('phoneNumber')">
+        </app-input-field>
+        <span class="error-msg"
+          *ngIf="getControl('phoneNumber').invalid && (getControl('phoneNumber').dirty || getControl('phoneNumber').touched)">
+          Invalid phone number format
+        </span>
+      </div>
+
+      <div>
+        <app-select-field
+          label="Gender *"
+          [options]="genderOptions"
+          placeholder="Select gender"
+          [model]="getControl('gender')">
+        </app-select-field>
+        <span class="error-msg"
+          *ngIf="getControl('gender').invalid && (getControl('gender').dirty || getControl('gender').touched)">
+          Gender is required
+        </span>
+      </div>
+    </div>
+
+    <div>
+       <app-input-field
+        label="Date of Birth"
+        type="date"
+        [model]="getControl('dateOfBirth')">
+      </app-input-field>
+      <span class="error-msg"
+          *ngIf="getControl('dateOfBirth').invalid && (getControl('dateOfBirth').dirty || getControl('dateOfBirth').touched)">
+          Date Of Birth is required
+        </span>
+    </div>
+   
+
+    <app-button
+      [type]="'submit'"
+      [label]="loading ? '⏳ Creating account...' : 'Create Account'"
+      variant="success"
+      [disabled]="loading">
+    </app-button>
+
+    <p class="auth-footer">
+      Already have an account? <a [routerLink]="['/auth/login']">Sign in here</a>
+    </p>
+
+  </form>
+
+</app-form-card>

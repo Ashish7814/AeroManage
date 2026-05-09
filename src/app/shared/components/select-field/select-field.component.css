@@ -1,0 +1,67 @@
+.form-group { margin-bottom: 1.25rem; }
+
+.form-group label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 0.45rem;
+  font-family: 'DM Mono', monospace;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--navy-light);
+  border: 1.5px solid var(--border);
+  color: var(--text-primary);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  outline: none;
+}
+
+.form-control option[value=""] {
+  color: var(--text-dim); /* dimmed placeholder */
+  font-style: italic;
+}
+
+/* Options */
+.form-control option {
+  background: var(--navy-light); /* match form background */
+  color: var(--text-primary);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+}
+
+.form-control::placeholder { color: var(--text-dim); }
+
+.form-control:hover { border-color: rgba(255,255,255,0.14); }
+
+.form-control:focus {
+  border-color: var(--cobalt-bright);
+  background: rgba(39,86,255,0.05);
+  box-shadow: 0 0 0 3px rgba(39,86,255,0.12);
+}
+
+.form-control.is-invalid {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px rgba(244,63,94,0.12);
+}
+
+.error-msg {
+  font-size: 0.72rem;
+  color: var(--rose);
+  margin-top: 0.35rem;
+  font-family: 'DM Mono', monospace;
+}
+
+
+/* =============================================
+   SHARED COMPONENT: app-select-field
+   ============================================= */
+select.form-control { cursor: pointer; }
+select.form-control option { background: var(--navy-mid); }

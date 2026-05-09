@@ -1,0 +1,242 @@
+<div class="api-ref"><span class="api-method api-get">GET</span> <span>/api/flights</span> · <span class="api-method api-post">POST</span> <span>/api/flights</span> · <span class="api-method api-put">PUT</span> <span>/api/flights/id/status</span></div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+    <div class="page-tabs">
+      <div class="ptab active" [class.active]="selectedTab==='All'" (click)="selectTab('All')">All Flights</div>
+      <div class="ptab" [class.active]="selectedTab==='Today'" (click)="selectTab('Today')">Today</div>
+      <div class="ptab" [class.active]="selectedTab==='Delayed / Alerts'" (click)="selectTab('Delayed / Alerts')">Delayed / Alerts</div>
+      <div class="ptab" [class.active]="selectedTab==='Completed'" (click)="selectTab('Completed')">Completed</div>
+    </div>
+    <div class="inline-gap">
+
+      <app-button
+        [label]="'👤 Assign Crew'"
+        variant="secondary"
+        size="lg"
+        (click)="showModal('assignCrew')">
+      </app-button>
+      <app-button
+        [label]="'🚪 Gate Assignment'"
+        variant="secondary"
+        size="lg"
+        (click)="showModal('gateAssignment')">
+      </app-button>
+      <app-button
+        [label]="'＋ Schedule Flight'"
+        variant="warning"
+        size="lg"
+        (click)="showModal('addFlight')">
+      </app-button>
+      <!-- <button class="btn btn-secondary" (click)="showModal('assignCrew')">👤 Assign Crew</button> -->
+      <!-- <button class="btn btn-secondary" (click)="showModal('gateAssignment')">🚪 Gate Assignment</button> -->
+      <!-- <button class="btn btn-primary" (click)="showModal('addFlight')">＋ Schedule Flight</button> -->
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="filter-row">
+      <input class="filter-input" placeholder="🔍  Flight number, route, registration...">
+      <!-- <select class="filter-select"><option>All Statuses</option><option>Scheduled</option><option>Boarding</option><option>In Flight</option><option>Departed</option><option>Landed</option><option>Delayed</option><option>Cancelled</option></select> -->
+       <app-select-field
+          placeholder="All Statuses"
+          [options]="statusOptions"
+          [model]="statusFilter">
+        </app-select-field>
+        <app-select-field
+          placeholder="All Routes"
+          [options]="routeOptions"
+          [model]="routeFilter"
+          (valueChange)="onRouteChange($event)">
+        </app-select-field>
+      <!-- <select class="filter-select"><option>All Routes</option><option>SIN → DXB</option><option>DXB → LHR</option><option>JFK → SIN</option><option>BOM → DXB</option></select> -->
+      <!-- <input type="date" class="filter-select" value="2026-02-26" style="min-width:150px" [formControl]="dateFilter" (change)="onDateChange(dateFilter.value)">  -->
+      
+      <app-input-field
+        type="date"
+        [model]="dateFilter"
+        inputClass="filter-select"
+        (valueChange)="onDateChange($event)">
+      </app-input-field>
+
+      <app-button
+        [label]="'⬇ Export CSV'"
+        variant="secondary"
+        size="md">
+      </app-button>
+
+      <!-- <button class="btn btn-secondary btn-sm">⬇ Export CSV</button> -->
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Flight #</th><th>Route</th><th>Aircraft</th><th>Departure</th><th>Arrival</th><th>Dep. Gate</th><th>Arr. Gate</th><th>Status</th><th>Seats (E/B/F)</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody *ngIf="flights.length > 0; else noData">
+
+        <tr *ngFor="let f of flights" (click)="selectFlight(f)">
+          <td>{{ f.flightNumber }}</td>
+    
+           <td>
+             <div class="route-pair">
+              <div>
+                <div class="apt-tag">{{ f.route.originAirport.airportCode }}</div>
+                <div class="apt-city">{{ f.route.originAirport.city }}</div>
+              </div>
+              <div class="route-arrow">→</div>
+              <div>
+                <div class="apt-tag">{{ f.route.destinationAirport.airportCode }}</div>
+                <div class="apt-city">{{ f.route.destinationAirport.city }}</div>
+              </div>
+            </div>
+          </td>
+         
+          <td>
+             <div class="reg-num">{{ f.aircraft.registrationNumber }}</div>
+            <div class="ac-type">{{ f.aircraft.aircraftType }}</div>
+          </td>
+
+          <td>
+              <div class="time-val">{{ f.departureDateTime | date:'HH:mm' }}</div>
+            <div class="time-date">{{ f.departureDateTime | date:'MMM d' }}</div>
+          </td>
+
+          <td>
+               <div class="time-val">{{ f.arrivalDateTime | date:'HH:mm' }}</div>
+            <div class="time-date">{{ f.arrivalDateTime | date:'MMM d' }}</div>
+          </td>
+    
+          <td>
+  
+             <div class="gate-val">{{ f.departureGate || '—' }}</div>
+          </td>
+
+           <td>
+
+              <div class="gate-val">{{ f.arrivalGate || '—' }}</div>
+          </td>
+
+           <td>
+   
+              <span class="status" [ngClass]="getStatusClass(f.flightStatus)">
+              {{ f.flightStatus }}
+            </span>
+          </td>
+
+          <td>
+            <ng-container>
+                {{ f.availableEconomySeats }} /
+              {{ f.availableBusinessSeats }} /
+              {{ f.availableFirstClassSeats }}
+            </ng-container>
+            <ng-template >
+              <!-- {{ f.totalSeats }} -->
+            </ng-template>
+          </td>
+          
+
+          <td>
+            <app-button
+              [label]="'Status'"
+              variant="secondary"
+              size="sm"
+              [stopPropagation]="true"
+              (click)="showModal('updateStatus')">
+            </app-button>
+            <app-button
+              [label]="'Alert'"
+              variant="secondary"
+              size="sm"
+              [stopPropagation]="true"
+              (click)="showModal('addAlert')">
+            </app-button>
+            <!-- <button class="btn btn-secondary btn-sm" (click)="$event.stopPropagation(); showModal('updateStatus')">Status</button> -->
+            <!-- <button class="btn btn-secondary btn-sm" (click)="$event.stopPropagation(); showModal('addAlert')">Alert</button> -->
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <ng-template #noData>
+    <tr>
+      <td colspan="10" style="text-align:center; padding:20px; color:#888;">
+        No data found
+      </td>
+    </tr>
+  </ng-template>
+    <app-pagination
+      [currentPage]="currentPage"
+      [totalPages]="totalPages"
+      [totalItems]="totalItems"
+      [pageSize]="pageSize"
+      [entityName]="'flights'"
+      (pageChange)="onPageChange($event)">
+    </app-pagination>
+</div>
+
+
+<app-flight-detail-drawer
+  *ngIf="selectedFlight"
+  [flight]="selectedFlight"
+  (close)="closeDrawer()">
+</app-flight-detail-drawer>
+
+<!-- Assign Crew Modal -->
+<app-assign-crew
+  *ngIf="isAssignCrewOpen"
+  (close)="closeAssignCrew()">
+</app-assign-crew>
+
+
+<!-- Gate Assignment Modal -->
+<app-gate-assignment
+  *ngIf="isGateAssignmentOpen"
+  (close)="closeGateAssignment()">
+</app-gate-assignment>
+
+
+<!-- Add Flight Modal -->
+<app-add-flights
+  *ngIf="isAddFlightOpen"
+  (close)="closeAddFlight()">
+</app-add-flights>
+
+<app-update-flight-status
+  *ngIf="isUpdateStatusOpen"
+  (close)="isUpdateStatusOpen=false">
+</app-update-flight-status>
+
+<app-add-notification
+  *ngIf="isAddAlertOpen"
+  (close)="isAddAlertOpen=false">
+</app-add-notification> 
+<!-- 
+<app-flight-detail-drawer
+  [flight]="selectedFlight"
+  [isOpen]="isDrawerOpen"
+  (close)="closeDrawer()"
+  (showModal)="handleDrawerModal($event)">
+</app-flight-detail-drawer> -->
+
+
+<!-- <app-update-flight-status
+  *ngIf="isUpdateStatusModalOpen"
+  [flight]="selectedFlight!"
+  (close)="isUpdateStatusModalOpen=false">
+</app-update-flight-status> -->
+
+
+
+
+  <!-- MODULE: ScheduleManagementModule
+     Angular: modules/schedule-management/schedule-management.module.ts
+     Components: TemplateListComponent, CreateTemplateModalComponent
+                 GenerateFlightsModalComponent
+     Services:
+       ScheduleTemplateService:
+         GET    /api/schedule-templates?active=true&page=1
+         POST   /api/schedule-templates
+         GET    /api/schedule-templates/{id}
+         PUT    /api/schedule-templates/{id}
+         DELETE /api/schedule-templates/{id}/deactivate
+         POST   /api/schedule-templates/{id}/generate -->

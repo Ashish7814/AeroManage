@@ -1,0 +1,114 @@
+.topbar {
+  height: 64px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2rem;
+  background: rgba(10,20,40,0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.page-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: 'DM Mono', monospace;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.search-bar {
+  position: relative;
+}
+
+.search-bar input {
+  background: var(--navy-light);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 0.45rem 1rem 0.45rem 2.2rem;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-family: 'DM Sans', sans-serif;
+  width: 200px;
+  transition: border-color 0.2s, width 0.3s, box-shadow 0.2s;
+  outline: none;
+}
+
+.search-bar input::placeholder { color: var(--text-dim); }
+
+.search-bar input:focus {
+  border-color: var(--cobalt-bright);
+  width: 250px;
+  box-shadow: 0 0 0 3px rgba(39,86,255,0.1);
+}
+
+.search-bar::before {
+  content: '⌕';
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 1rem;
+  transition: background 0.2s, color 0.2s;
+  position: relative;
+}
+
+.icon-btn:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+
+.notification-dot::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  background: var(--cobalt-bright);
+  border-radius: 50%;
+  border: 1.5px solid var(--navy-mid);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(39,86,255,0.6); }
+  50% { box-shadow: 0 0 0 4px rgba(39,86,255,0); }
+}

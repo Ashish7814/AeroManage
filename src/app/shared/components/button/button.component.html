@@ -1,0 +1,20 @@
+<button
+  [type]="type"
+  class="btn"
+  [ngClass]="[
+    'btn-' + variant,
+   
+    size === 'sm' ? 'btn-sm' : '',
+    size === 'lg' ? 'btn-lg' : ''
+  ]"
+  [disabled]="disabled"
+      (click)="handleClick($event)">
+  {{ label }}
+</button>
+
+
+
+<!-- <app-button label="Primary" variant="primary"></app-button>
+<app-button label="Delete" variant="danger"></app-button>
+<app-button label="Small" variant="secondary" size="sm"></app-button> -->
+ <!-- size === 'sm' ? 'btn-sm' : 'btn-md' -->

@@ -1,0 +1,238 @@
+<div>
+
+  <!-- <div class="api-ref"><span class="api-method api-get">GET</span> <span>/api/aircraft</span> · <span class="api-method api-post">POST</span> <span>/api/aircraft</span> · <span class="api-method api-put">PUT</span> <span>/api/aircraft/{id}/status</span></div> -->
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+    <div class="page-tabs">
+      <div class="ptab active" [class.active]="selectedTab === 'All'" (click)="selectTab('All')">All Fleet</div>
+      <div class="ptab" [class.active]="selectedTab === 'Available'" (click)="selectTab('Available')">Available</div>
+      <div class="ptab" [class.active]="selectedTab === 'Maintenance'" (click)="selectTab('Maintenance')">Maintenance</div>
+      <div class="ptab" [class.active]="selectedTab === 'Out-Of-Service'" (click)="selectTab('Out-Of-Service')">Out Of Service</div>
+    </div>
+
+    <app-button
+      [label]="'＋ Add Aircraft'"
+      variant="warning"
+      size="lg"
+      (click)="showModal('addAircraft')">
+    </app-button>
+    <!-- <button class="btn btn-primary" (click)="showModal('addAircraft')">＋ Add Aircraft</button> -->
+  </div>
+
+  <!-- KPIs for aircraft -->
+  <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:18px">
+    <div class="card sky fade-in" style="padding:14px">
+      <div class="card-header" style="margin-bottom:8px"><div class="card-icon" style="width:32px;height:32px;font-size:14px">✈</div></div>
+      <h3 style="font-size:24px">{{ totalItems}}</h3><p>Total Aircraft</p>
+    </div>
+    <!-- <app-card
+      [value]="31"
+      [title]="'Total Aircraft'"
+      icon="✈">
+    </app-card> -->
+    <div class="card emerald fade-in" style="padding:14px">
+      <div class="card-header" style="margin-bottom:8px"><div class="card-icon" style="width:32px;height:32px;font-size:14px;background:rgba(14,155,106,0.15)">✅</div></div>
+      <h3 style="font-size:24px">{{ availableCount }}</h3><p>Available</p>
+    </div>
+    <div class="card gold fade-in" style="padding:14px">
+      <div class="card-header" style="margin-bottom:8px"><div class="card-icon" style="width:32px;height:32px;font-size:14px">🔧</div></div>
+      <h3 style="font-size:24px">{{ maintenanceCount}}</h3><p>Maintenance</p>
+    </div>
+    <div class="card amber fade-in" style="padding:14px">
+      <div class="card-header" style="margin-bottom:8px"><div class="card-icon" style="width:32px;height:32px;font-size:14px;background:rgba(230,126,34,0.15)">⚠</div></div>
+      <h3 style="font-size:24px">{{ maintenanceCount }}</h3><p>Maint. Due Soon</p>
+    </div>
+    <div class="card crimson fade-in" style="padding:14px">
+      <div class="card-header" style="margin-bottom:8px"><div class="card-icon" style="width:32px;height:32px;font-size:14px;background:rgba(192,57,43,0.15)">🚫</div></div>
+      <h3 style="font-size:24px">{{ outofservice }}</h3><p>Out of Service</p>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="filter-row">
+      <input class="filter-input" placeholder="🔍  Registration, manufacturer, model...">
+       <app-select-field
+          placeholder="All Statuses"
+          [options]="statusOptions"
+          [model]="statusFilter">
+        </app-select-field>
+        <!-- <app-select-field
+          placeholder="All Routes"
+          [options]="routeOptions"
+          [model]="routeFilter"
+          (valueChange)="onRouteChange($event)">
+        </app-select-field> -->
+        <app-select-field
+          placeholder="All Types"
+          [options]="typeOptions"
+          [model]="typeFilter">
+        </app-select-field>
+      <!-- <select class="filter-select"><option>All Status</option><option>Available</option><option>In Flight</option><option>Maintenance</option><option>Out of Service</option></select> -->
+      <!-- <select class="filter-select"><option>All Types</option><option>Boeing 777</option><option>Airbus A380</option><option>Boeing 787</option><option>Airbus A320</option><option>Airbus A350</option></select> -->
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Registration</th><th>Type / Model</th><th>Manufacturer</th><th>Year</th><th>Total Seats</th><th>Configuration</th><th>Status</th><th>Last Maint.</th><th>Next Maint.</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody *ngIf="aircrafts.length > 0; else noData">
+        <tr  *ngFor="let a of aircrafts" (click)="selectAircraft(a)">
+          <!-- <td><div class="reg-num">9V-SKB</div></td> -->
+           <td> {{ a.registrationNumber }} </td>
+          <!-- <td><div style="font-weight:600;color:var(--text-primary)">B777-300ER</div></td> -->
+            <td><div style="font-weight:600;color:var(--text-primary)">{{ a.model }}</div></td>
+          <!-- <td>Boeing</td> -->
+            <td>{{ a.manufacturer}}</td>
+          <!-- <td style="font-size:12px;color:var(--text-muted)">2018</td> -->
+            <td style="font-size:12px;color:var(--text-muted)">{{ a.yearManufactured }}</td>
+          <!-- <td><div class="total-seats">386</div></td> -->
+           <td><div class="total-seats">{{ a.totalSeats }}</div></td>
+          <!-- <td><div class="seat-config"><div class="seat-badge"><div class="seat-dot eco"></div><div class="seat-count">304 E</div></div><div class="seat-badge"><div class="seat-dot biz"></div><div class="seat-count">64 B</div></div><div class="seat-badge"><div class="seat-dot first"></div><div class="seat-count">18 F</div></div></div></td> -->
+          <td><div class="seat-config"><div class="seat-badge"><div class="seat-dot eco"></div><div class="seat-count">{{ a.economySeats }} E</div></div><div class="seat-badge"><div class="seat-dot biz"></div><div class="seat-count">{{ a.businessSeats }} B</div></div><div class="seat-badge"><div class="seat-dot first"></div><div class="seat-count">{{ a.firstClassSeats }} F</div></div></div></td>
+          <!-- <td><span class="status s-inflight2">In Flight</span></td> -->
+           <td><span class="status s-inflight2">{{ a.currentStatus }}</span></td>
+          <!-- <td><div class="maint-ok" style="font-size:12px">Jan 10, 2026</div></td> -->
+           <td><div class="maint-ok" style="font-size:12px">{{ a.lastMaintenanceDate }}</div></td>
+          <!-- <td><div class="maint-ok">Mar 15, 2026 ✓</div></td> -->
+           <td><div class="maint-ok">{{ a.nextMaintenanceDate }} ✓</div></td>
+          <td>
+            <div class="inline-gap">
+              <app-button
+                *ngIf="a.currentStatus !== 'Maintenance'"
+                [label]="'Status'"
+                variant="secondary"
+                size="sm"
+                [stopPropagation]="true"
+                (click)="showModal('updateAircraftStatus')">
+              </app-button>
+
+              <app-button
+                *ngIf="a.currentStatus === 'Maintenance'"
+                [label]="'Release'"
+                variant="danger"
+                size="sm"
+                [stopPropagation]="true"
+                (click)="showModal('updateAircraftStatus')">
+              </app-button>
+              <app-button
+                [label]="'Edit'"
+                variant="secondary"
+                size="sm"
+                [stopPropagation]="true"
+                (click)="showModal('editAircraft')">
+              </app-button>
+              <!-- <button class="btn btn-secondary btn-sm" (click)="showModal('editAircraft')">Edit</button> -->
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <!-- <td><div class="reg-num">A6-EVE</div></td>
+          <td><div style="font-weight:600;color:var(--text-primary)">A380-800</div></td>
+          <td>Airbus</td>
+          <td style="font-size:12px;color:var(--text-muted)">2016</td>
+          <td><div class="total-seats">517</div></td>
+          <td><div class="seat-config"><div class="seat-badge"><div class="seat-dot eco"></div><div class="seat-count">399 E</div></div><div class="seat-badge"><div class="seat-dot biz"></div><div class="seat-count">76 B</div></div><div class="seat-badge"><div class="seat-dot first"></div><div class="seat-count">14 F</div></div></div></td>
+          <td><span class="status s-boarding">In Use</span></td>
+          <td><div class="maint-ok" style="font-size:12px">Dec 20, 2025</div></td>
+          <td><div class="maint-ok">Apr 2, 2026 ✓</div></td>
+          <td><div class="inline-gap"><button class="btn btn-secondary btn-sm" onclick="showModal('updateAircraftStatusModal')">Status</button><button class="btn btn-secondary btn-sm" onclick="showModal('editAircraftModal')">Edit</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="reg-num">9V-SCD</div></td>
+          <td><div style="font-weight:600;color:var(--text-primary)">B787-9</div></td>
+          <td>Boeing</td>
+          <td style="font-size:12px;color:var(--text-muted)">2020</td>
+          <td><div class="total-seats">296</div></td>
+          <td><div class="seat-config"><div class="seat-badge"><div class="seat-dot eco"></div><div class="seat-count">234 E</div></div><div class="seat-badge"><div class="seat-dot biz"></div><div class="seat-count">48 B</div></div><div class="seat-badge"><div class="seat-dot first"></div><div class="seat-count">14 F</div></div></div></td>
+          <td><span class="status s-available">Available</span></td>
+          <td><div class="maint-ok" style="font-size:12px">Nov 5, 2025</div></td>
+          <td><div class="maint-warn">Feb 28, 2026 ⚠</div></td>
+          <td><div class="inline-gap"><button class="btn btn-secondary btn-sm" onclick="showModal('updateAircraftStatusModal')">Status</button><button class="btn btn-secondary btn-sm" onclick="showModal('editAircraftModal')">Edit</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="reg-num">VT-ANA</div></td>
+          <td><div style="font-weight:600;color:var(--text-primary)">A320neo</div></td>
+          <td>Airbus</td>
+          <td style="font-size:12px;color:var(--text-muted)">2021</td>
+          <td><div class="total-seats">180</div></td>
+          <td><div class="seat-config"><div class="seat-badge"><div class="seat-dot eco"></div><div class="seat-count">162 E</div></div><div class="seat-badge"><div class="seat-dot biz"></div><div class="seat-count">18 B</div></div><div class="seat-badge" style="opacity:0.4"><div class="seat-dot first"></div><div class="seat-count">0 F</div></div></div></td>
+          <td><span class="status s-available">Available</span></td>
+          <td><div class="maint-ok" style="font-size:12px">Feb 1, 2026</div></td>
+          <td><div class="maint-ok">May 10, 2026 ✓</div></td>
+          <td><div class="inline-gap"><button class="btn btn-secondary btn-sm" onclick="showModal('updateAircraftStatusModal')">Status</button><button class="btn btn-secondary btn-sm" onclick="showModal('editAircraftModal')">Edit</button></div></td>
+        </tr>
+        <tr>
+          <td><div class="reg-num">G-VIIA</div></td>
+          <td><div style="font-weight:600;color:var(--text-primary)">B777-200LR</div></td>
+          <td>Boeing</td>
+          <td style="font-size:12px;color:var(--text-muted)">2014</td>
+          <td><div class="total-seats">317</div></td>
+          <td><div class="seat-config"><div class="seat-badge"><div class="seat-dot eco"></div><div class="seat-count">240 E</div></div><div class="seat-badge"><div class="seat-dot biz"></div><div class="seat-count">56 B</div></div><div class="seat-badge"><div class="seat-dot first"></div><div class="seat-count">21 F</div></div></div></td>
+          <td><span class="status s-maintenance">Maintenance</span></td>
+          <td><div class="maint-warn" style="font-size:12px">Feb 25, 2026</div></td>
+          <td><div class="maint-due">Mar 1, 2026 (In Progress)</div></td>
+          <td><div class="inline-gap"><button class="btn btn-success btn-sm" onclick="showModal('updateAircraftStatusModal')">Release</button><button class="btn btn-secondary btn-sm" onclick="showModal('editAircraftModal')">Edit</button></div></td>
+        </tr> -->
+      </tbody>
+    </table>
+    <ng-template #noData>
+    <tr>
+      <td colspan="10" style="text-align:center; padding:20px; color:#888;">
+        No data found
+      </td>
+    </tr>
+  </ng-template>
+    <!-- <div class="pagination">
+      <div>5 of 31 aircraft</div>
+      <div class="page-buttons">
+        <button class="page-btn">‹</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">›</button>
+      </div>
+    </div> -->
+    <app-pagination
+      [currentPage]="currentPage"
+      [totalPages]="totalPages"
+      [totalItems]="totalItems"
+      [pageSize]="pageSize"
+      [entityName]="'aircrafts'"
+      (pageChange)="onPageChange($event)">
+    </app-pagination>
+  </div>
+</div>
+
+
+<app-add-aircraft
+ *ngIf="isAddAircraftModalOpen"
+  (close)="closeAddAircraftModal()">
+</app-add-aircraft>
+
+<app-update-aircraft-status
+ *ngIf="isUpdateAircraftStatusOpen"
+ (close)="closeUpdateAircraftStatusModel()">
+ </app-update-aircraft-status>
+
+ <app-edit-aircraft
+  *ngIf="isEditAircraftOpen"
+  (close)="closeEditAircraftModal()">
+ </app-edit-aircraft>
+
+
+
+
+
+<!-- MODULE: AirportModule
+     Angular: modules/airports/airport.module.ts
+     Components: AirportListComponent, AddAirportModalComponent
+                 AirportDetailDrawerComponent
+     Services:
+       AirportService:
+         GET    /api/airports?page=1&limit=20&active=true
+         POST   /api/airports
+         GET    /api/airports/{id}
+         PUT    /api/airports/{id}
+         DELETE /api/airports/{id}
+       RouteLayoverService:
+         GET    /api/airports/{id}/layovers -->
