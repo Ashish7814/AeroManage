@@ -21,7 +21,7 @@
 
                         <div class="section-divider"><span>Payment Method</span></div>
                         <div class="payment-methods">
-                        <div class="pay-method active" onclick="selectPayment('card',this)">
+                        <!-- <div class="pay-method active" onclick="selectPayment('card',this)">
                             <span class="pay-method-icon">💳</span> Credit / Debit Card
                         </div>
                         <div class="pay-method" onclick="selectPayment('upi',this)">
@@ -32,11 +32,43 @@
                         </div>
                         <div class="pay-method" onclick="selectPayment('wallet',this)">
                             <span class="pay-method-icon">👛</span> Wallet
-                        </div>
+                        </div> -->
+
+                        <div
+  class="pay-method"
+  [class.active]="paymentMethod === 'card'"
+  (click)="selectPayment('card')">
+  <span class="pay-method-icon">💳</span>
+  Credit / Debit Card
+</div>
+
+<div
+  class="pay-method"
+  [class.active]="paymentMethod === 'upi'"
+  (click)="selectPayment('upi')">
+  <span class="pay-method-icon">📱</span>
+  UPI
+</div>
+
+<div
+  class="pay-method"
+  [class.active]="paymentMethod === 'netbanking'"
+  (click)="selectPayment('netbanking')">
+  <span class="pay-method-icon">🏦</span>
+  Net Banking
+</div>
+
+<div
+  class="pay-method"
+  [class.active]="paymentMethod === 'wallet'"
+  (click)="selectPayment('wallet')">
+  <span class="pay-method-icon">👛</span>
+  Wallet
+</div>
                         </div>
 
                         <!-- Card form -->
-                        <div id="card-form">
+                        <div *ngIf="paymentMethod === 'card'">
                         <div class="section-divider"><span>Card Details</span></div>
                         <div class="form-group" style="margin-bottom:14px">
                             <label>Cardholder Name</label>
@@ -62,16 +94,27 @@
                         </div>
 
                         <!-- UPI form -->
-                        <div id="upi-form" style="display:none">
-                        <div class="section-divider"><span>UPI Details</span></div>
+                        <div  *ngIf="paymentMethod === 'upi'">
+                        <!-- <div class="section-divider"><span>UPI Details</span></div>
                         <div class="form-group">
                             <label>UPI ID</label>
                             <input type="text" class="form-control" placeholder="yourname@upi">
-                        </div>
+                        </div> -->
+                        <div class="section-divider">
+  <span>UPI Details</span>
+</div>
+
+<div class="form-group">
+  <label>UPI ID</label>
+  <input
+    type="text"
+    class="form-control"
+    placeholder="yourname@upi">
+</div>
                         </div>
 
                         <div class="btn-row">
-                        <button class="btn btn-secondary" onclick="goToStep(3)">← Back</button>
+                        <button class="btn btn-secondary" (click)="goToStep(3)">← Back</button>
                         <button class="btn btn-primary btn-lg" onclick="processPayment()" id="pay-btn">
                             🔒 Pay <span id="pay-amount">$0.00</span>
                         </button>

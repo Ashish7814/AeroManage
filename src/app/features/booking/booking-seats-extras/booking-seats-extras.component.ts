@@ -138,6 +138,13 @@ export class BookingSeatsExtrasComponent implements OnInit{
         (p: any, i: number) => `${p.firstname} (${p.passengerType})`
       );
     }
+     // Restore saved Seat & Extras data
+  this.seats = this.bookingService.seatExtrasData.seats || {};
+  this.baggageQty = this.bookingService.seatExtrasData.baggageQty || 0;
+  this.addons = this.bookingService.seatExtrasData.addons || {};
+
+  this.selectedSeats = Object.values(this.seats);
+  
     this.showSummary = true;
   }
   // ==============================
@@ -239,7 +246,7 @@ export class BookingSeatsExtrasComponent implements OnInit{
           alert('Please select seat for all passengers');
           return;
         }
-        // this.saveData();
+        this.saveData();
       }
       this.stepChange.emit(step); 
     }
@@ -278,6 +285,20 @@ export class BookingSeatsExtrasComponent implements OnInit{
       total: this.total
     });
   }
+
+  saveData() {
+
+  this.bookingService.seatExtrasData = {
+    seats: this.seats,
+    baggageQty: this.baggageQty,
+    addons: this.addons
+  };
+
+  console.log(
+    'Seat Extras Data:',
+    this.bookingService.seatExtrasData
+  );
+}
 
 
 }

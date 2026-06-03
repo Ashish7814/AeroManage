@@ -78,6 +78,29 @@ export class BookingPassengerComponent implements OnInit{
   }
 
   this.createPassengerForms();
+
+ const savedData = this.bookingService.passengerDetails;
+
+  console.log('Saved Passenger Data:', savedData);
+
+  if (savedData) {
+
+    this.passengerForm.patchValue({
+      contactEmail: savedData.contactEmail,
+      phoneNumber: savedData.phoneNumber
+    });
+
+    const passengersArray = this.passengers; // FormArray getter
+
+    if (
+      savedData.passengers &&
+      passengersArray.length === savedData.passengers.length
+    ) {
+      passengersArray.patchValue(savedData.passengers);
+    }
+  }
+
+
   this.showSummary = true;
 }
   
@@ -104,6 +127,8 @@ createPassengerForms() {
 }
 
   goToStep(step: number) {
+     console.log('Form Valid:', this.passengerForm.valid);
+  console.log(this.passengerForm.value);
     if (step > this.currentStep) {
       if (this.passengerForm.invalid) {
         this.passengerForm.markAllAsTouched();
