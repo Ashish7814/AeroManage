@@ -26,6 +26,12 @@ export class BookingService {
     infant: 0
   };
 
+  seatExtrasData: any = {
+  seats: {},
+  baggageQty: 0,
+  addons: {}
+};
+
   constructor(private http: HttpClient) {}
 
     // ✅ merge helper
